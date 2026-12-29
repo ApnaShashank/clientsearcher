@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireApprovedCaller } from "@/lib/auth";
-import { getAllCallLogs, getAllLeads } from "@/lib/repo";
+import { getAllCallLogs, getLeadsForCaller } from "@/lib/repo";
 import { CallLog } from "@/types/crm";
 
 function computeStats(logs: CallLog[], assignedCount: number, callbacksPending: number) {
@@ -26,22 +26,17 @@ export async function GET() {
   const auth = await requireApprovedCaller();
   if (auth.error) return auth.error;
 
-  const [leads, callLogs] = await Promise.all([
-    getAllLeads(),
+  const now = new Date();
+  const [myLeads, callLogs] = await Promise.all([
+    getLeadsForCaller(auth.user.id, { visibleOnly: true, nowIso: now.toISOString() }),
     getAllCallLogs({ callerId: auth.user.id }),
   ]);
 
-  const now = new Date();
   const todayStr = now.toISOString().slice(0, 10);
   const weekAgo = new Date(now);
   weekAgo.setDate(weekAgo.getDate() - 6);
   const weekStartStr = weekAgo.toISOString().slice(0, 10);
 
-  const myLeads = leads.filter(
-    (l) =>
-      l.assignedTo === auth.user.id &&
-      (!l.visibleFrom || l.visibleFrom <= now.toISOString())
-  );
   const callbacksPending = myLeads.filter((l) => l.status === "Callback").length;
 
   const todayLogs = callLogs.filter((c) => c.calledAt.slice(0, 10) === todayStr);

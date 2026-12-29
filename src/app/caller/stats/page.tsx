@@ -1,16 +1,17 @@
 "use client";
 
 import React, { useState } from "react";
+import dynamic from "next/dynamic";
 import { useQuery } from "@tanstack/react-query";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  ResponsiveContainer,
-  Tooltip,
-} from "recharts";
 import { Skeleton } from "@/components/ui/Skeleton";
+
+const CallsBarChart = dynamic(
+  () => import("@/components/charts/CallsBarChart"),
+  {
+    ssr: false,
+    loading: () => <Skeleton className="h-full w-full" />,
+  }
+);
 
 interface StatBucket {
   assigned: number;
@@ -121,38 +122,13 @@ export default function CallerStatsPage() {
           <Skeleton className="h-52 w-full" />
         ) : (
           <div className="h-52 lg:h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={data?.last7Days || []}
-                margin={{ top: 5, right: 5, left: -25, bottom: 0 }}
-              >
-                <XAxis
-                  dataKey="label"
-                  tick={{ fontSize: 11, fill: "#737370" }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <YAxis
-                  allowDecimals={false}
-                  tick={{ fontSize: 11, fill: "#737370" }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <Tooltip />
-                <Bar
-                  dataKey="calls"
-                  name="Calls"
-                  fill="#111111"
-                  radius={[6, 6, 0, 0]}
-                />
-                <Bar
-                  dataKey="interested"
-                  name="Positive"
-                  fill="#FF5C1C"
-                  radius={[6, 6, 0, 0]}
-                />
-              </BarChart>
-            </ResponsiveContainer>
+            <CallsBarChart
+              data={data?.last7Days || []}
+              callsName="Calls"
+              interestedName="Positive"
+              showGrid={false}
+              marginLeft={-25}
+            />
           </div>
         )}
       </div>

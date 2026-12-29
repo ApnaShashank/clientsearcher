@@ -2,16 +2,8 @@
 
 import React from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useQuery } from "@tanstack/react-query";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ResponsiveContainer,
-  CartesianGrid,
-} from "recharts";
 import {
   Users,
   Inbox,
@@ -24,6 +16,14 @@ import {
 } from "lucide-react";
 import { StatusBadge } from "@/components/ui/Badge";
 import { Skeleton } from "@/components/ui/Skeleton";
+
+const CallsBarChart = dynamic(
+  () => import("@/components/charts/CallsBarChart"),
+  {
+    ssr: false,
+    loading: () => <Skeleton className="h-72 w-full" />,
+  }
+);
 
 interface MetricsResponse {
   kpis: {
@@ -203,46 +203,7 @@ export default function AdminDashboardPage() {
             <Skeleton className="h-72 w-full" />
           ) : (
             <div className="h-72 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={data?.chart14Days || []}
-                  margin={{ top: 8, right: 8, left: -20, bottom: 0 }}
-                >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#EFEFEA" vertical={false} />
-                  <XAxis
-                    dataKey="label"
-                    tick={{ fontSize: 11, fill: "#737370" }}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <YAxis
-                    allowDecimals={false}
-                    tick={{ fontSize: 11, fill: "#737370" }}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <Tooltip
-                    contentStyle={{
-                      borderRadius: "16px",
-                      border: "1px solid #EBEBE7",
-                      boxShadow: "0 4px 16px rgba(0,0,0,0.06)",
-                      fontSize: "12px",
-                    }}
-                  />
-                  <Bar
-                    dataKey="calls"
-                    name="Total Calls"
-                    fill="#111111"
-                    radius={[6, 6, 0, 0]}
-                  />
-                  <Bar
-                    dataKey="interested"
-                    name="Interested / Won"
-                    fill="#FF5C1C"
-                    radius={[6, 6, 0, 0]}
-                  />
-                </BarChart>
-              </ResponsiveContainer>
+              <CallsBarChart data={data?.chart14Days || []} />
             </div>
           )}
         </div>

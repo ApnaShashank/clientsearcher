@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { requireAdmin, toPublicUser } from "@/lib/auth";
+import { connectToDb, ensureSeeded, stripMongoId } from "@/lib/db";
 import {
   findUserByUsername,
   getAllCallLogs,
@@ -15,6 +16,81 @@ import { User } from "@/types/crm";
 export async function GET() {
   const auth = await requireAdmin();
   if (auth.error) return auth.error;
+
+  await ensureSeeded();
+  const db = await connectToDb();
+
+  if (db) {
+    const [callerDocs, leadStats, logStats] = await Promise.all([
+      db
+        .collection<User>("users")
+        .find({ role: "caller" })
+        .sort({ createdAt: -1 })
+        .toArray(),
+      db
+        .collection("leads")
+        .aggregate<{ _id: string; totalAssigned: number; pendingQueue: number }>([
+          { $match: { assignedTo: { $ne: null } } },
+          {
+            $group: {
+              _id: "$assignedTo",
+              totalAssigned: { $sum: 1 },
+              pendingQueue: {
+                $sum: { $cond: [{ $eq: ["$status", "Assigned"] }, 1, 0] },
+              },
+            },
+          },
+        ])
+        .toArray(),
+      db
+        .collection("callLogs")
+        .aggregate<{
+          _id: string;
+          totalCalls: number;
+          interested: number;
+          won: number;
+        }>([
+          {
+            $group: {
+              _id: "$callerId",
+              totalCalls: { $sum: 1 },
+              interested: {
+                $sum: {
+                  $cond: [
+                    { $in: ["$outcome", ["Interested", "Meeting Fixed", "Won"]] },
+                    1,
+                    0,
+                  ],
+                },
+              },
+              won: { $sum: { $cond: [{ $eq: ["$outcome", "Won"] }, 1, 0] } },
+            },
+          },
+        ])
+        .toArray(),
+    ]);
+
+    const leadMap = new Map(leadStats.map((r) => [r._id, r]));
+    const logMap = new Map(logStats.map((r) => [r._id, r]));
+
+    const callers = callerDocs.map((doc) => {
+      const u = stripMongoId(doc) as User;
+      const l = leadMap.get(u.id);
+      const c = logMap.get(u.id);
+      return {
+        ...toPublicUser(u),
+        stats: {
+          totalAssigned: l?.totalAssigned || 0,
+          pendingQueue: l?.pendingQueue || 0,
+          totalCalls: c?.totalCalls || 0,
+          interested: c?.interested || 0,
+          won: c?.won || 0,
+        },
+      };
+    });
+
+    return NextResponse.json({ callers });
+  }
 
   const [users, leads, callLogs] = await Promise.all([
     getAllUsers(),

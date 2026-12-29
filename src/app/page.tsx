@@ -1,9 +1,6 @@
-"use client";
-
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useQuery } from "@tanstack/react-query";
 import {
   ArrowRight,
   PhoneCall,
@@ -19,31 +16,15 @@ import {
   Mail,
 } from "lucide-react";
 import { ShowcaseItem } from "@/types/crm";
+import { getAllShowcase, getAppSettings } from "@/lib/repo";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
-interface PublicData {
-  showcase: ShowcaseItem[];
-  contact: {
-    phone: string;
-    whatsapp: string;
-    email: string;
-    instagramUrl: string;
-    facebookUrl: string;
-    linkedinUrl: string;
-    otherSocials: string;
-  };
-}
+export const revalidate = 60;
 
-export default function LandingPage() {
-  const { data } = useQuery<PublicData>({
-    queryKey: ["public-showcase"],
-    queryFn: async () => (await fetch("/api/public/showcase")).json(),
-    staleTime: 60_000,
-  });
-
-  const showcase = data?.showcase || [];
-  const contact = data?.contact || {
+export default async function LandingPage() {
+  let showcase: ShowcaseItem[] = [];
+  let contact = {
     phone: "8808108802",
     whatsapp: "8808108802",
     email: "shashank8808108802@gmail.com",
@@ -52,6 +33,25 @@ export default function LandingPage() {
     linkedinUrl: "",
     otherSocials: "",
   };
+
+  try {
+    const [items, settings] = await Promise.all([
+      getAllShowcase(),
+      getAppSettings(),
+    ]);
+    showcase = items;
+    contact = {
+      phone: settings.contactPhone || "8808108802",
+      whatsapp: settings.contactWhatsapp || "8808108802",
+      email: settings.contactEmail || "shashank8808108802@gmail.com",
+      instagramUrl: settings.instagramUrl || "",
+      facebookUrl: settings.facebookUrl || "",
+      linkedinUrl: settings.linkedinUrl || "",
+      otherSocials: settings.otherSocials || "",
+    };
+  } catch {
+    // Fallback to defaults if DB is temporarily unavailable
+  }
 
   return (
     <div className="min-h-screen bg-[#F5F5F3] text-[#111111] flex flex-col">
@@ -84,22 +84,23 @@ export default function LandingPage() {
       </header>
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-14">
-        {/* 1. Hero — centered hero-caller.png at reduced opacity behind hero text & buttons */}
+        {/* 1. Hero — centered hero-caller.webp at reduced opacity behind hero text & buttons */}
         <section className="relative overflow-hidden py-10 sm:py-16 flex items-center justify-center">
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none">
             <Image
-              src="/illustrations/hero-caller.png"
+              src="/illustrations/hero-caller.webp"
               alt="Creightweb remote telecaller working from home with headset and phone"
-              width={1200}
-              height={700}
+              width={1024}
+              height={576}
               priority
+              fetchPriority="high"
               sizes="(max-width: 1024px) 100vw, 900px"
               className="w-full max-w-3xl h-auto opacity-20 dark:opacity-15 object-contain"
             />
           </div>
 
           <div className="relative z-10 text-center max-w-3xl mx-auto space-y-5">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/95 border border-[#EBEBE7] text-xs font-semibold text-[#111111]">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/95 border border-[#EBEBE7] text-xs font-semibold text-[#111111] shadow-xs">
               <IndianRupee className="w-3.5 h-3.5 text-[#FF5C1C]" />
               <span>₹15,000 – ₹20,000 / month + Performance Incentives</span>
             </div>
@@ -132,7 +133,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* 2. About Creightweb — text left & about-businesses.png right inside the same card */}
+        {/* 2. About Creightweb — text left & about-businesses.webp right inside the same card */}
         <section className="crm-card p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           <div className="lg:col-span-6 space-y-3">
             <span className="text-xs font-bold uppercase tracking-wider text-[#FF5C1C]">
@@ -152,17 +153,17 @@ export default function LandingPage() {
           </div>
           <div className="lg:col-span-6">
             <Image
-              src="/illustrations/about-businesses.png"
+              src="/illustrations/about-businesses.webp"
               alt="Local restaurant, dental clinic, and salon connected to a modern website"
-              width={1200}
-              height={700}
+              width={1024}
+              height={576}
               sizes="(max-width: 1024px) 100vw, 50vw"
               className="w-full h-auto max-w-lg mx-auto"
             />
           </div>
         </section>
 
-        {/* 3. What you will do — daily-work-app.jpg reveals on hovering the cards */}
+        {/* 3. What you will do — daily-work-app.webp reveals on hovering the cards */}
         <section className="space-y-6">
           <div>
             <span className="text-xs font-bold uppercase tracking-wider text-[#FF5C1C]">
@@ -204,7 +205,7 @@ export default function LandingPage() {
               return (
                 <div
                   key={item.title}
-                  className="group relative crm-card p-5 space-y-2.5 overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:border-[#FF5C1C]"
+                  className="group relative crm-card p-5 space-y-2.5 overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:border-[#FF5C1C] hover:shadow-[0_8px_24px_rgba(17,17,17,0.06)]"
                 >
                   <div className="w-10 h-10 rounded-2xl bg-[#FFF0EA] text-[#FF5C1C] flex items-center justify-center">
                     <Icon className="w-5 h-5" />
@@ -215,10 +216,11 @@ export default function LandingPage() {
                   </p>
                   <div className="pointer-events-none absolute inset-0 bg-[#FFFFFF]/95 dark:bg-[#18181B]/95 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center p-3">
                     <Image
-                      src="/illustrations/daily-work-app.jpg"
+                      src="/illustrations/daily-work-app.webp"
                       alt="Smartphone with Creightweb calling app and one-tap call button"
                       width={600}
                       height={600}
+                      fetchPriority="low"
                       sizes="220px"
                       className="w-40 h-auto rounded-2xl shadow-md"
                     />
@@ -272,10 +274,10 @@ export default function LandingPage() {
 
             <div className="lg:col-span-6">
               <Image
-                src="/illustrations/salary-growth.png"
+                src="/illustrations/salary-growth.webp"
                 alt="Growing earnings chart, calendar, and monthly salary coins"
-                width={1200}
-                height={700}
+                width={1024}
+                height={576}
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 className="w-full h-auto max-w-lg mx-auto"
               />
@@ -325,7 +327,7 @@ export default function LandingPage() {
               {showcase.map((item) => (
                 <div
                   key={item.id}
-                  className="crm-card overflow-hidden flex flex-col justify-between"
+                  className="crm-card overflow-hidden flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(17,17,17,0.06)]"
                 >
                   {item.previewImage && (
                     <div className="aspect-video bg-[#F9F9F7] overflow-hidden border-b border-[#EBEBE7]">
@@ -333,6 +335,8 @@ export default function LandingPage() {
                       <img
                         src={item.previewImage}
                         alt={item.businessName}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover"
                       />
                     </div>
@@ -344,6 +348,8 @@ export default function LandingPage() {
                         <img
                           src={item.logoImage}
                           alt=""
+                          loading="lazy"
+                          decoding="async"
                           className="w-10 h-10 rounded-xl object-cover border border-[#EBEBE7] shrink-0"
                         />
                       )}
@@ -429,10 +435,10 @@ export default function LandingPage() {
 
           <div className="w-full">
             <Image
-              src="/illustrations/steps-journey.png"
+              src="/illustrations/steps-journey.webp"
               alt="4-step onboarding journey from application to starting work"
-              width={1400}
-              height={420}
+              width={1024}
+              height={341}
               sizes="100vw"
               className="w-full h-auto"
             />
@@ -530,10 +536,10 @@ export default function LandingPage() {
 
           <div className="lg:col-span-5">
             <Image
-              src="/illustrations/cta-success.png"
+              src="/illustrations/cta-success.webp"
               alt="Happy Creightweb caller celebrating approval"
-              width={1200}
-              height={700}
+              width={1024}
+              height={576}
               sizes="(max-width: 1024px) 100vw, 40vw"
               className="w-full h-auto max-w-sm mx-auto"
             />

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import * as XLSX from "xlsx";
 import { requireAdmin } from "@/lib/auth";
-import { getAllLeads, insertLeads, makeId } from "@/lib/repo";
+import { getExistingPhonesSet, insertLeads, makeId } from "@/lib/repo";
 import { isValidPhone, normalizePhone } from "@/lib/phone";
 import { logActivity } from "@/lib/activity";
 import {
@@ -160,8 +160,18 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const existingLeads = await getAllLeads();
-    const existingPhones = new Set(existingLeads.map((l) => l.phone));
+    const candidatePhones = Array.from(
+      new Set(
+        rawRows
+          .map((row) =>
+            normalizePhone(
+              pickField(row, ["phone", "phoneNumber", "phone_number", "mobile"])
+            )
+          )
+          .filter(Boolean)
+      )
+    );
+    const existingPhones = await getExistingPhonesSet(candidatePhones);
     const seenInFile = new Set<string>();
 
     const validLeads: Lead[] = [];

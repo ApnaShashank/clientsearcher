@@ -41,6 +41,8 @@ declare global {
   var __creightwebStore: InMemoryStore | undefined;
   var __creightwebIndexesReady: boolean | undefined;
   var __creightwebAdminSynced: boolean | undefined;
+  var __creightwebSeeded: boolean | undefined;
+  var __creightwebSeedPromise: Promise<void> | null | undefined;
 }
 
 function getMemoryStore(): InMemoryStore {
@@ -99,19 +101,29 @@ async function ensureIndexes(db: Db) {
   if (global.__creightwebIndexesReady) return;
   try {
     await Promise.all([
+      db.collection("leads").createIndex({ id: 1 }),
       db.collection("leads").createIndex({ phone: 1 }, { unique: true }),
       db.collection("leads").createIndex({ status: 1 }),
       db.collection("leads").createIndex({ assignedTo: 1, status: 1 }),
+      db.collection("leads").createIndex({ assignedTo: 1, visibleFrom: 1, status: 1 }),
+      db.collection("leads").createIndex({ status: 1, followUpDate: 1 }),
       db.collection("leads").createIndex({ batchId: 1 }),
       db.collection("leads").createIndex({ city: 1, category: 1 }),
       db.collection("leads").createIndex({ createdAt: -1 }),
+      db.collection("users").createIndex({ id: 1 }),
       db.collection("users").createIndex({ username: 1 }, { unique: true }),
+      db.collection("users").createIndex({ role: 1 }),
       db.collection("callLogs").createIndex({ callerId: 1, calledAt: -1 }),
       db.collection("callLogs").createIndex({ leadId: 1, calledAt: -1 }),
       db.collection("callLogs").createIndex({ calledAt: -1 }),
+      db.collection("batches").createIndex({ id: 1 }),
       db.collection("batches").createIndex({ callerId: 1, visibleFrom: -1 }),
       db.collection("batches").createIndex({ createdAt: -1 }),
+      db.collection("adminTasks").createIndex({ id: 1 }),
+      db.collection("showcase").createIndex({ id: 1 }),
+      db.collection("pricing").createIndex({ id: 1 }),
       db.collection("activities").createIndex({ timestamp: -1 }),
+      db.collection("notifications").createIndex({ id: 1 }),
       db.collection("notifications").createIndex({ recipientId: 1, createdAt: -1 }),
       db.collection("notifications").createIndex({ recipientId: 1, isRead: 1 }),
     ]);
@@ -122,46 +134,53 @@ async function ensureIndexes(db: Db) {
 }
 
 export async function ensureSeeded(): Promise<void> {
-  const db = await connectToDb();
-  const adminUsername = (
-    process.env.ADMIN_USERNAME ||
-    process.env.ADMIN_EMAIL ||
-    "admin"
-  )
-    .trim()
-    .toLowerCase();
-  const adminPassword = process.env.ADMIN_PASSWORD || "creightweb123";
-  const adminName = process.env.ADMIN_NAME || "Creightweb Admin";
-
-  if (!db) {
-    const store = getMemoryStore();
-    if (!store.seeded) {
-      const existingAdmin = store.users.find((u) => u.role === "admin");
-      if (!existingAdmin) {
-        const passwordHash = await bcrypt.hash(adminPassword, 10);
-        store.users.push({
-          id: "admin_1",
-          name: adminName,
-          username: adminUsername,
-          passwordHash,
-          role: "admin",
-          phone: "",
-          homeCity: "Azamgarh",
-          workingAreas: [],
-          preferredCategories: [],
-          isActive: true,
-          createdAt: new Date().toISOString(),
-        });
-      }
-      store.seeded = true;
-    }
-    return;
+  if (global.__creightwebSeeded) return;
+  if (global.__creightwebSeedPromise) {
+    return global.__creightwebSeedPromise;
   }
 
-  await ensureIndexes(db);
+  global.__creightwebSeedPromise = (async () => {
+    const db = await connectToDb();
+    const adminUsername = (
+      process.env.ADMIN_USERNAME ||
+      process.env.ADMIN_EMAIL ||
+      "admin"
+    )
+      .trim()
+      .toLowerCase();
+    const adminPassword = process.env.ADMIN_PASSWORD || "creightweb123";
+    const adminName = process.env.ADMIN_NAME || "Creightweb Admin";
 
-  const settingsCol = db.collection<AppSettings>("settings");
-  const existingSettings = await settingsCol.findOne({ id: "default" });
+    if (!db) {
+      const store = getMemoryStore();
+      if (!store.seeded) {
+        const existingAdmin = store.users.find((u) => u.role === "admin");
+        if (!existingAdmin) {
+          const passwordHash = await bcrypt.hash(adminPassword, 10);
+          store.users.push({
+            id: "admin_1",
+            name: adminName,
+            username: adminUsername,
+            passwordHash,
+            role: "admin",
+            phone: "",
+            homeCity: "Azamgarh",
+            workingAreas: [],
+            preferredCategories: [],
+            isActive: true,
+            createdAt: new Date().toISOString(),
+          });
+        }
+        store.seeded = true;
+      }
+      global.__creightwebSeeded = true;
+      return;
+    }
+
+    await ensureIndexes(db);
+
+    const settingsCol = db.collection<AppSettings>("settings");
+    const existingSettings = await settingsCol.findOne({ id: "default" });
   if (!existingSettings) {
     await settingsCol.insertOne({
       id: "default",
@@ -224,6 +243,12 @@ export async function ensureSeeded(): Promise<void> {
     }
     global.__creightwebAdminSynced = true;
   }
+    global.__creightwebSeeded = true;
+  })().finally(() => {
+    global.__creightwebSeedPromise = null;
+  });
+
+  return global.__creightwebSeedPromise;
 }
 
 export function stripMongoId<T extends Document>(doc: T): Omit<T, "_id"> {

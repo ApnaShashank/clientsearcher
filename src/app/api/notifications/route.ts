@@ -7,20 +7,28 @@ import {
   syncCallerEventNotifications,
 } from "@/lib/notifications";
 
+const SYNC_INTERVAL_MS = 10 * 60_000;
+const lastSyncByRecipient = new Map<string, number>();
+
 export async function GET() {
   const auth = await requireAuth();
   if (auth.error) return auth.error;
 
   const recipientId = auth.user.role === "admin" ? "admin" : auth.user.id;
+  const now = Date.now();
+  const lastSync = lastSyncByRecipient.get(recipientId) || 0;
 
-  try {
-    if (auth.user.role === "admin") {
-      await syncAdminUntouchedNotifications();
-    } else {
-      await syncCallerEventNotifications(auth.user.id);
+  if (now - lastSync > SYNC_INTERVAL_MS) {
+    lastSyncByRecipient.set(recipientId, now);
+    try {
+      if (auth.user.role === "admin") {
+        await syncAdminUntouchedNotifications();
+      } else {
+        await syncCallerEventNotifications(auth.user.id);
+      }
+    } catch (err) {
+      console.error("Notification sync warning:", err);
     }
-  } catch (err) {
-    console.error("Notification sync warning:", err);
   }
 
   const data = await getNotificationsForRecipient(recipientId);

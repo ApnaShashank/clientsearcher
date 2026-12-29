@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
 import { requireApprovedCaller } from "@/lib/auth";
-import { getAllCallLogs, getAllLeads } from "@/lib/repo";
+import { getAllCallLogs, getLeadsForCaller } from "@/lib/repo";
 import { generatePitchHint } from "@/lib/pitchHint";
 
 export async function GET() {
   const auth = await requireApprovedCaller();
   if (auth.error) return auth.error;
 
-  const [leads, callLogs] = await Promise.all([
-    getAllLeads(),
+  const [callbackLeads, callLogs] = await Promise.all([
+    getLeadsForCaller(auth.user.id, { status: "Callback" }),
     getAllCallLogs({ callerId: auth.user.id }),
   ]);
 
@@ -21,12 +21,7 @@ export async function GET() {
     }
   }
 
-  const callbacks = leads
-    .filter(
-      (l) =>
-        l.assignedTo === auth.user.id &&
-        l.status === "Callback"
-    )
+  const callbacks = callbackLeads
     .map((l) => ({
       ...l,
       pitchHint: generatePitchHint(l),

@@ -183,6 +183,64 @@ export async function getAllLeads(): Promise<Lead[]> {
   return [...memory.leads].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
+export async function getLeadsForCaller(
+  callerId: string,
+  opts?: { status?: Lead["status"]; visibleOnly?: boolean; nowIso?: string }
+): Promise<Lead[]> {
+  const { col, memory } = await getCollection<Lead>("leads");
+  const nowIso = opts?.nowIso || new Date().toISOString();
+  if (col) {
+    const query: Record<string, unknown> = { assignedTo: callerId };
+    if (opts?.status) query.status = opts.status;
+    if (opts?.visibleOnly) {
+      query.$or = [
+        { visibleFrom: null },
+        { visibleFrom: { $exists: false } },
+        { visibleFrom: { $lte: nowIso } },
+      ];
+    }
+    const docs = await col.find(query).sort({ createdAt: -1 }).toArray();
+    return docs.map((d) => stripMongoId(d) as Lead);
+  }
+  return memory.leads
+    .filter((l) => {
+      if (l.assignedTo !== callerId) return false;
+      if (opts?.status && l.status !== opts.status) return false;
+      if (opts?.visibleOnly && l.visibleFrom && l.visibleFrom > nowIso) return false;
+      return true;
+    })
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+export async function getExistingPhonesSet(phones: string[]): Promise<Set<string>> {
+  if (phones.length === 0) return new Set();
+  const { col, memory } = await getCollection<Lead>("leads");
+  if (col) {
+    const docs = await col
+      .find({ phone: { $in: phones } }, { projection: { phone: 1 } })
+      .toArray();
+    return new Set(docs.map((d) => d.phone));
+  }
+  const phoneSet = new Set(phones);
+  return new Set(memory.leads.filter((l) => phoneSet.has(l.phone)).map((l) => l.phone));
+}
+
+export async function getCallerCallsTodayCount(
+  callerId: string,
+  todayStr: string
+): Promise<number> {
+  const { col, memory } = await getCollection<CallLog>("callLogs");
+  if (col) {
+    return col.countDocuments({
+      callerId,
+      calledAt: { $gte: `${todayStr}T00:00:00`, $lte: `${todayStr}T23:59:59.999Z` },
+    });
+  }
+  return memory.callLogs.filter(
+    (c) => c.callerId === callerId && c.calledAt.slice(0, 10) === todayStr
+  ).length;
+}
+
 export async function getLeadById(id: string): Promise<Lead | null> {
   const { col, memory } = await getCollection<Lead>("leads");
   if (col) {

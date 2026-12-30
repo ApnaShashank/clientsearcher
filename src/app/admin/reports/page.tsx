@@ -33,13 +33,11 @@ interface ReportResponse {
 
 export default function AdminReportsPage() {
   const toast = useToast();
-  const today = new Date().toISOString().slice(0, 10);
-  const weekAgo = new Date(Date.now() - 6 * 86400_000)
-    .toISOString()
-    .slice(0, 10);
 
-  const [from, setFrom] = useState(weekAgo);
-  const [to, setTo] = useState(today);
+  const [from, setFrom] = useState(() =>
+    new Date(Date.now() - 6 * 86400_000).toISOString().slice(0, 10)
+  );
+  const [to, setTo] = useState(() => new Date().toISOString().slice(0, 10));
   const [callerId, setCallerId] = useState("");
   const [exporting, setExporting] = useState<"csv" | "xlsx" | "pdf" | null>(
     null

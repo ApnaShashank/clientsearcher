@@ -111,6 +111,7 @@ export default function ImportLeadsPage() {
         </div>
         <a
           href="/api/admin/leads/import"
+          download="creightweb-leads-template.xlsx"
           className="btn-pill-light px-4 py-2 text-sm inline-flex items-center gap-2 self-start"
         >
           <Download className="w-4 h-4" />

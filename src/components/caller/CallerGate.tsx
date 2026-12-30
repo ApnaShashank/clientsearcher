@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { CallerShell } from "@/components/caller/CallerShell";
 import { PublicUser } from "@/types/crm";
 import {
@@ -23,6 +24,7 @@ export function CallerGate({
 }) {
   const router = useRouter();
   const pathname = usePathname();
+  const queryClient = useQueryClient();
   const toast = useToast();
   const [downloading, setDownloading] = useState(false);
 
@@ -38,7 +40,9 @@ export function CallerGate({
 
   async function handleLogout() {
     await fetch("/api/auth/logout", { method: "POST" });
+    queryClient.clear();
     router.push("/login");
+    router.refresh();
   }
 
   async function handleDownloadPdf() {

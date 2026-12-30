@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   PhoneCall,
   CalendarClock,
@@ -36,10 +37,13 @@ export function CallerShell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   async function handleLogout() {
     await fetch("/api/auth/logout", { method: "POST" });
+    queryClient.clear();
     router.push("/login");
+    router.refresh();
   }
 
   const isActive = (href: string) => {

@@ -19,6 +19,10 @@ import { ShowcaseItem } from "@/types/crm";
 import { getAllShowcase, getAppSettings } from "@/lib/repo";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import {
+  LandingHeaderActions,
+  LandingHeroActions,
+} from "@/components/landing/LandingAuthActions";
 
 export const revalidate = 60;
 
@@ -66,19 +70,7 @@ export default async function LandingPage() {
           </div>
           <div className="flex items-center gap-2">
             <ThemeToggle />
-            <Link
-              href="/login"
-              className="btn-pill-light px-4 py-2 text-xs sm:text-sm"
-            >
-              Login
-            </Link>
-            <Link
-              href="/apply"
-              className="btn-pill-dark px-4 sm:px-5 py-2 text-xs sm:text-sm inline-flex items-center gap-1.5"
-            >
-              <span>Apply Now</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
+            <LandingHeaderActions />
           </div>
         </div>
       </header>
@@ -105,21 +97,7 @@ export default async function LandingPage() {
               </p>
 
               {/* Two horizontal buttons strictly in 1 line */}
-              <div className="flex flex-nowrap items-center justify-center lg:justify-start gap-2.5 sm:gap-3 pt-1">
-                <Link
-                  href="/apply"
-                  className="btn-pill-orange px-4 sm:px-7 py-3 sm:py-3.5 text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 shadow-[0_8px_24px_rgba(255,92,28,0.28)]"
-                >
-                  <span>Apply Now</span>
-                  <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-                </Link>
-                <Link
-                  href="/login"
-                  className="btn-pill-light px-4 sm:px-6 py-3 sm:py-3.5 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0"
-                >
-                  Already Registered? Login
-                </Link>
-              </div>
+              <LandingHeroActions />
 
               <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 pt-2 text-xs text-[#737370]">
                 <span className="inline-flex items-center gap-1.5">

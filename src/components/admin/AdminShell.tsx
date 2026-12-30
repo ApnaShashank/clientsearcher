@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   LayoutDashboard,
   Users,
@@ -50,12 +51,15 @@ export function AdminShell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchText, setSearchText] = useState("");
 
   async function handleLogout() {
     await fetch("/api/auth/logout", { method: "POST" });
+    queryClient.clear();
     router.push("/login");
+    router.refresh();
   }
 
   function handleGlobalSearch(e: React.FormEvent) {

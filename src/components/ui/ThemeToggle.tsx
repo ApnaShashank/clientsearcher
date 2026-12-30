@@ -1,19 +1,30 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
 
-export function ThemeToggle({ className = "" }: { className?: string }) {
-  const [dark, setDark] = useState(false);
+function subscribeTheme(callback: () => void) {
+  window.addEventListener("creightweb-theme-change", callback);
+  window.addEventListener("storage", callback);
+  return () => {
+    window.removeEventListener("creightweb-theme-change", callback);
+    window.removeEventListener("storage", callback);
+  };
+}
 
-  useEffect(() => {
-    const isDark = document.documentElement.classList.contains("dark");
-    setDark(isDark);
-  }, []);
+function getThemeSnapshot() {
+  return document.documentElement.classList.contains("dark");
+}
+
+export function ThemeToggle({ className = "" }: { className?: string }) {
+  const dark = useSyncExternalStore(
+    subscribeTheme,
+    getThemeSnapshot,
+    () => false
+  );
 
   function toggle() {
     const next = !dark;
-    setDark(next);
     if (next) {
       document.documentElement.classList.add("dark");
       localStorage.setItem("creightweb_theme", "dark");
@@ -21,6 +32,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       document.documentElement.classList.remove("dark");
       localStorage.setItem("creightweb_theme", "light");
     }
+    window.dispatchEvent(new Event("creightweb-theme-change"));
   }
 
   return (

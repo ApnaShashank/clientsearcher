@@ -204,13 +204,14 @@ export function AdminShell({
             </form>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             <DownloadAppButton className="hidden sm:inline-flex btn-pill-light px-3.5 py-2 text-xs items-center gap-1.5" />
             <ThemeToggle />
             <NotificationBell />
             <Link
               href="/admin/leads/new"
-              className="btn-pill-dark px-4 py-2 text-sm inline-flex items-center gap-1.5"
+              className="btn-pill-dark px-3 sm:px-4 py-2 text-xs sm:text-sm inline-flex items-center gap-1.5"
+              title="Add New Lead"
             >
               <Plus className="w-4 h-4" />
               <span className="hidden sm:inline">Add Lead</span>
@@ -234,10 +235,43 @@ export function AdminShell({
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 pb-24 lg:pb-8 max-w-[1440px] w-full mx-auto">
           {children}
         </main>
       </div>
+
+      {/* Mobile Bottom Navigation Bar */}
+      <nav className="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t border-[#EBEBE7] px-2 py-2 flex items-center justify-around z-30">
+        {[
+          { href: "/admin", label: "Overview", icon: LayoutDashboard },
+          { href: "/admin/leads", label: "Leads", icon: Users },
+          { href: "/admin/batches", label: "Assign", icon: Layers },
+          { href: "/admin/callers", label: "Callers", icon: PhoneCall },
+        ].map((t) => {
+          const Icon = t.icon;
+          const active = isActive(t.href);
+          return (
+            <Link
+              key={t.href}
+              href={t.href}
+              className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl transition-colors ${
+                active ? "text-[#FF5C1C]" : "text-[#737370]"
+              }`}
+            >
+              <Icon className="w-4 h-4" />
+              <span className="text-[10px] font-semibold">{t.label}</span>
+            </Link>
+          );
+        })}
+        <button
+          type="button"
+          onClick={() => setMobileOpen(true)}
+          className="flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl text-[#737370]"
+        >
+          <Menu className="w-4 h-4" />
+          <span className="text-[10px] font-semibold">More</span>
+        </button>
+      </nav>
     </div>
   );
 }

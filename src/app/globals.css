@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: light;
   --background: #F5F5F3;
   --card: #FFFFFF;
   --card-muted: #F9F9F7;
@@ -9,9 +10,13 @@
   --text-muted: #737370;
   --accent: #FF5C1C;
   --accent-soft: #FFF0EA;
+  --chart-bar: #111111;
+  --chart-grid: #EFEFEA;
+  --chart-tick: #737370;
 }
 
 html.dark {
+  color-scheme: dark;
   --background: #0E0E10;
   --card: #18181B;
   --card-muted: #202024;
@@ -20,6 +25,9 @@ html.dark {
   --text-muted: #A1A1AA;
   --accent: #FF5C1C;
   --accent-soft: #2A1812;
+  --chart-bar: #E4E4E7;
+  --chart-grid: #27272A;
+  --chart-tick: #A1A1AA;
 }
 
 @theme {
@@ -123,39 +131,93 @@ html.dark .btn-pill-light:hover {
 }
 
 /* Dark mode surface & text overrides for Finexy palette */
-html.dark .bg-\[\#F5F5F3\],
-html.dark .bg-\[\#F5F5F3\]\/90,
-html.dark .bg-\[\#F5F5F3\]\/95 {
+html.dark .bg-\[\#F5F5F3\] {
   background-color: #0E0E10 !important;
 }
-html.dark .bg-white {
+html.dark .bg-\[\#F5F5F3\]\/90,
+html.dark .bg-\[\#F5F5F3\]\/95 {
+  background-color: rgba(14, 14, 16, 0.92) !important;
+}
+html.dark .bg-white,
+html.dark .bg-white\/95,
+html.dark .bg-white\/90,
+html.dark .focus\:bg-white:focus {
   background-color: #18181B !important;
 }
-html.dark .bg-\[\#F9F9F7\] {
+html.dark .bg-\[\#F9F9F7\],
+html.dark .bg-\[\#F3F3F0\],
+html.dark .bg-\[\#F2F2EE\] {
   background-color: #202024 !important;
+}
+html.dark .hover\:bg-\[\#F5F5F3\]:hover,
+html.dark .hover\:bg-\[\#EBEBE7\]:hover {
+  background-color: #27272A !important;
+}
+html.dark .hover\:bg-\[\#FFF0EA\]:hover {
+  background-color: #341D14 !important;
+}
+html.dark .hover\:bg-\[\#FEECEC\]:hover {
+  background-color: #3A1818 !important;
 }
 html.dark .bg-\[\#FFF0EA\],
 html.dark .bg-\[\#FFFDFB\],
 html.dark .bg-\[\#FFF8F5\] {
   background-color: #281711 !important;
 }
-html.dark .text-\[\#111111\] {
+html.dark .bg-\[\#EEF2FF\] {
+  background-color: #1A2238 !important;
+}
+html.dark .bg-\[\#E6F9EE\] {
+  background-color: #132B1E !important;
+}
+html.dark .bg-\[\#FEECEC\] {
+  background-color: #331616 !important;
+}
+html.dark .bg-\[\#FFF7E6\] {
+  background-color: #2E2210 !important;
+}
+html.dark .text-\[\#111111\],
+html.dark .hover\:text-\[\#111111\]:hover {
   color: #F5F5F3 !important;
 }
-html.dark .text-\[\#737370\] {
+html.dark .text-\[\#737370\],
+html.dark .text-\[\#5C5C58\],
+html.dark .text-\[\#9A9A95\] {
   color: #A1A1AA !important;
+}
+html.dark .text-\[\#3B5BDB\] {
+  color: #93B4FF !important;
+}
+html.dark .text-\[\#12804A\] {
+  color: #4ADE80 !important;
+}
+html.dark .text-\[\#C92A2A\] {
+  color: #F87171 !important;
+}
+html.dark .text-\[\#B86B00\] {
+  color: #FBBF24 !important;
 }
 html.dark .border-\[\#EBEBE7\],
 html.dark .border-\[\#E2E2DC\],
 html.dark .border-\[\#E8E8E4\],
 html.dark .border-\[\#F2F2EE\],
-html.dark .divide-\[\#F2F2EE\] > :not(:last-child) {
+html.dark .border-\[\#EFEFEA\],
+html.dark .divide-\[\#F2F2EE\] > :not(:last-child),
+html.dark .divide-\[\#EBEBE7\] > :not(:last-child) {
   border-color: #2B2B30 !important;
+}
+html.dark nav .bg-\[\#111111\] {
+  background-color: #FF5C1C !important;
+  color: #FFFFFF !important;
 }
 html.dark input,
 html.dark select,
 html.dark textarea {
   color: #F5F5F3;
+}
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #71717A;
 }
 
 /* Clean scrollbar */

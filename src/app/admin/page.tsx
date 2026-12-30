@@ -70,6 +70,7 @@ export default function AdminDashboardPage() {
   const cards = [
     {
       label: "Total Leads",
+      hint: "All leads in pool",
       value: kpis?.totalLeads ?? 0,
       icon: Users,
       accent: false,
@@ -77,6 +78,7 @@ export default function AdminDashboardPage() {
     },
     {
       label: "Unassigned",
+      hint: "Ready to assign",
       value: kpis?.unassigned ?? 0,
       icon: Inbox,
       accent: false,
@@ -84,6 +86,7 @@ export default function AdminDashboardPage() {
     },
     {
       label: "Assigned Today",
+      hint: "Sent to callers",
       value: kpis?.assignedToday ?? 0,
       icon: Send,
       accent: false,
@@ -91,6 +94,7 @@ export default function AdminDashboardPage() {
     },
     {
       label: "Calls Today",
+      hint: "Completed today",
       value: kpis?.callsToday ?? 0,
       icon: PhoneCall,
       accent: true,
@@ -98,13 +102,15 @@ export default function AdminDashboardPage() {
     },
     {
       label: "Interested Today",
+      hint: "Positive / Meetings",
       value: kpis?.interestedToday ?? 0,
       icon: Sparkles,
       accent: false,
       href: "/admin/history",
     },
     {
-      label: "Follow-ups Due Today",
+      label: "Follow-ups Due",
+      hint: "Callbacks due today",
       value: kpis?.followUpsDueToday ?? 0,
       icon: CalendarClock,
       accent: false,
@@ -112,6 +118,7 @@ export default function AdminDashboardPage() {
     },
     {
       label: "Won This Month",
+      hint: "Closed deals",
       value: kpis?.wonThisMonth ?? 0,
       icon: Trophy,
       accent: false,
@@ -130,52 +137,107 @@ export default function AdminDashboardPage() {
             Live calling pipeline, lead pool, and team performance today.
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <Link href="/admin/import" className="btn-pill-light px-4 py-2 text-sm">
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href="/admin/import" className="btn-pill-light px-4 py-2 text-xs sm:text-sm">
             Import CSV / Excel
           </Link>
-          <Link href="/admin/batches" className="btn-pill-dark px-4 py-2 text-sm">
+          <Link href="/admin/batches" className="btn-pill-dark px-4 py-2 text-xs sm:text-sm">
             Assign Today&apos;s Batches
           </Link>
         </div>
       </div>
 
+      {/* Quick 3-Step Daily Workflow Guide */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        {[
+          {
+            step: "Step 1",
+            title: "Add or Import Leads",
+            desc: "Upload Excel/CSV or add single business leads to your pool.",
+            href: "/admin/import",
+            cta: "Import Leads",
+          },
+          {
+            step: "Step 2",
+            title: "Assign Daily Batches",
+            desc: "Distribute unassigned leads to active callers for today.",
+            href: "/admin/batches",
+            cta: "Assign Batch",
+          },
+          {
+            step: "Step 3",
+            title: "Review Calls & Reports",
+            desc: "Check interested leads, follow-ups, and export daily reports.",
+            href: "/admin/reports",
+            cta: "View Reports",
+          },
+        ].map((w) => (
+          <Link
+            key={w.step}
+            href={w.href}
+            className="crm-card p-4 flex items-center justify-between gap-3 hover:border-[#FF5C1C] transition-colors group"
+          >
+            <div className="min-w-0">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[#FF5C1C]">
+                {w.step}
+              </div>
+              <div className="text-sm font-bold mt-0.5 truncate">{w.title}</div>
+              <p className="text-xs text-[#737370] mt-0.5 line-clamp-1">
+                {w.desc}
+              </p>
+            </div>
+            <span className="text-xs font-semibold px-3 py-1.5 rounded-full bg-[#F9F9F7] border border-[#EBEBE7] shrink-0 group-hover:border-[#FF5C1C]">
+              {w.cta}
+            </span>
+          </Link>
+        ))}
+      </div>
+
       {/* KPI Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-3 sm:gap-4">
         {cards.map((c) => {
           const Icon = c.icon;
           return (
             <Link
               key={c.label}
               href={c.href}
-              className={`rounded-3xl p-5 transition-transform hover:-translate-y-0.5 ${
+              className={`rounded-3xl p-4 sm:p-5 transition-transform hover:-translate-y-0.5 ${
                 c.accent
                   ? "bg-[#FF5C1C] text-white shadow-[0_6px_20px_rgba(255,92,28,0.25)]"
                   : "crm-card"
               }`}
             >
-              <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center justify-between mb-2.5 gap-1">
                 <span
-                  className={`text-xs font-medium ${
-                    c.accent ? "text-white/85" : "text-[#737370]"
+                  className={`text-xs font-semibold leading-tight ${
+                    c.accent ? "text-white/90" : "text-[#737370]"
                   }`}
                 >
                   {c.label}
                 </span>
                 <Icon
-                  className={`w-4 h-4 ${
+                  className={`w-4 h-4 shrink-0 ${
                     c.accent ? "text-white" : "text-[#737370]"
                   }`}
                 />
               </div>
               {isLoading ? (
                 <Skeleton
-                  className={`h-9 w-16 ${c.accent ? "bg-white/25" : ""}`}
+                  className={`h-8 w-16 ${c.accent ? "bg-white/25" : ""}`}
                 />
               ) : (
-                <div className="text-3xl font-bold tracking-tight">
-                  {c.value}
-                </div>
+                <>
+                  <div className="text-2xl sm:text-3xl font-bold tracking-tight tabular-nums">
+                    {c.value}
+                  </div>
+                  <div
+                    className={`text-[11px] mt-1 ${
+                      c.accent ? "text-white/80" : "text-[#737370]"
+                    }`}
+                  >
+                    {c.hint}
+                  </div>
+                </>
               )}
             </Link>
           );
@@ -240,40 +302,82 @@ export default function AdminDashboardPage() {
                 </Link>
               </div>
             ) : (
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="text-left text-xs text-[#737370] border-b border-[#EBEBE7]">
-                    <th className="pb-2.5 font-medium">Caller</th>
-                    <th className="pb-2.5 font-medium text-right">Asg</th>
-                    <th className="pb-2.5 font-medium text-right">Called</th>
-                    <th className="pb-2.5 font-medium text-right">Left</th>
-                    <th className="pb-2.5 font-medium text-right">Int.</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#F2F2EE]">
+              <>
+                {/* Mobile Card View */}
+                <div className="sm:hidden space-y-2.5">
                   {data.callerToday.map((c) => (
-                    <tr key={c.id}>
-                      <td className="py-3 pr-2">
-                        <div className="font-semibold text-[#111111] flex items-center gap-2">
-                          <span>{c.name}</span>
-                          {!c.isActive && <StatusBadge label="Inactive" />}
+                    <div
+                      key={c.id}
+                      className="rounded-2xl bg-[#F9F9F7] border border-[#EBEBE7] p-3.5 space-y-2"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div>
+                          <div className="font-semibold text-sm text-[#111111] flex items-center gap-1.5">
+                            <span>{c.name}</span>
+                            {!c.isActive && <StatusBadge label="Inactive" />}
+                          </div>
+                          <div className="text-xs text-[#737370]">{c.homeCity}</div>
                         </div>
-                        <div className="text-xs text-[#737370]">{c.homeCity}</div>
-                      </td>
-                      <td className="py-3 text-right font-medium">{c.assigned}</td>
-                      <td className="py-3 text-right font-semibold text-[#111111]">
-                        {c.called}
-                      </td>
-                      <td className="py-3 text-right text-[#737370]">
-                        {c.remaining}
-                      </td>
-                      <td className="py-3 text-right font-semibold text-[#FF5C1C]">
-                        {c.interested}
-                      </td>
-                    </tr>
+                        <span className="text-xs font-bold text-[#FF5C1C] tabular-nums">
+                          {c.interested} Interested
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-3 gap-2 text-center text-xs pt-1 border-t border-[#EBEBE7]">
+                        <div>
+                          <div className="text-[#737370]">Assigned</div>
+                          <div className="font-bold tabular-nums">{c.assigned}</div>
+                        </div>
+                        <div>
+                          <div className="text-[#737370]">Called</div>
+                          <div className="font-bold tabular-nums">{c.called}</div>
+                        </div>
+                        <div>
+                          <div className="text-[#737370]">Pending</div>
+                          <div className="font-bold tabular-nums">{c.remaining}</div>
+                        </div>
+                      </div>
+                    </div>
                   ))}
-                </tbody>
-              </table>
+                </div>
+
+                {/* Desktop / Tablet Table View */}
+                <table className="hidden sm:table w-full text-sm">
+                  <thead>
+                    <tr className="text-left text-xs text-[#737370] border-b border-[#EBEBE7]">
+                      <th className="pb-2.5 font-medium">Caller</th>
+                      <th className="pb-2.5 font-medium text-right">Assigned</th>
+                      <th className="pb-2.5 font-medium text-right">Called</th>
+                      <th className="pb-2.5 font-medium text-right">Pending</th>
+                      <th className="pb-2.5 font-medium text-right">Interested</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#F2F2EE]">
+                    {data.callerToday.map((c) => (
+                      <tr key={c.id}>
+                        <td className="py-3 pr-2">
+                          <div className="font-semibold text-[#111111] flex items-center gap-2">
+                            <span>{c.name}</span>
+                            {!c.isActive && <StatusBadge label="Inactive" />}
+                          </div>
+                          <div className="text-xs text-[#737370]">{c.homeCity}</div>
+                        </td>
+                        <td className="py-3 text-right font-medium tabular-nums">
+                          {c.assigned}
+                        </td>
+                        <td className="py-3 text-right font-semibold text-[#111111] tabular-nums">
+                          {c.called}
+                        </td>
+                        <td className="py-3 text-right text-[#737370] tabular-nums">
+                          {c.remaining}
+                        </td>
+                        <td className="py-3 text-right font-semibold text-[#FF5C1C] tabular-nums">
+                          {c.interested}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </>
             )}
           </div>
         </div>

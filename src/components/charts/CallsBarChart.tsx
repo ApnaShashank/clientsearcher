@@ -38,32 +38,39 @@ export default function CallsBarChart({
         margin={{ top: 8, right: 8, left: marginLeft, bottom: 0 }}
       >
         {showGrid && (
-          <CartesianGrid strokeDasharray="3 3" stroke="#EFEFEA" vertical={false} />
+          <CartesianGrid
+            strokeDasharray="3 3"
+            stroke="var(--chart-grid)"
+            vertical={false}
+          />
         )}
         <XAxis
           dataKey="label"
-          tick={{ fontSize: 11, fill: "#737370" }}
+          tick={{ fontSize: 11, fill: "var(--chart-tick)" }}
           axisLine={false}
           tickLine={false}
         />
         <YAxis
           allowDecimals={false}
-          tick={{ fontSize: 11, fill: "#737370" }}
+          tick={{ fontSize: 11, fill: "var(--chart-tick)" }}
           axisLine={false}
           tickLine={false}
         />
         <Tooltip
+          cursor={{ fill: "rgba(255, 92, 28, 0.08)" }}
           contentStyle={{
+            backgroundColor: "var(--card)",
+            color: "var(--text-primary)",
             borderRadius: "16px",
-            border: "1px solid #EBEBE7",
-            boxShadow: "0 4px 16px rgba(0,0,0,0.06)",
+            border: "1px solid var(--border)",
+            boxShadow: "0 4px 16px rgba(0,0,0,0.12)",
             fontSize: "12px",
           }}
         />
         <Bar
           dataKey="calls"
           name={callsName}
-          fill="#111111"
+          fill="var(--chart-bar)"
           radius={[6, 6, 0, 0]}
         />
         <Bar

@@ -84,51 +84,72 @@ export default async function LandingPage() {
       </header>
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-14">
-        {/* 1. Hero — centered hero-caller.webp at reduced opacity behind hero text & buttons */}
-        <section className="relative overflow-hidden py-10 sm:py-16 flex items-center justify-center">
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none">
-            <Image
-              src="/illustrations/hero-caller.webp"
-              alt="Creightweb remote telecaller working from home with headset and phone"
-              width={1024}
-              height={576}
-              priority
-              fetchPriority="high"
-              sizes="(max-width: 1024px) 100vw, 900px"
-              className="w-full max-w-3xl h-auto opacity-20 dark:opacity-15 object-contain"
-            />
-          </div>
+        {/* 1. Hero — modern 2-column layout with single-line horizontal CTA buttons */}
+        <section className="crm-card p-6 sm:p-10 lg:p-12 overflow-hidden">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            <div className="lg:col-span-7 space-y-5 text-center lg:text-left">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FFF0EA] border border-[#FF5C1C]/20 text-xs font-semibold text-[#111111]">
+                <IndianRupee className="w-3.5 h-3.5 text-[#FF5C1C] shrink-0" />
+                <span>₹15,000 – ₹20,000 / month + Incentives</span>
+              </div>
 
-          <div className="relative z-10 text-center max-w-3xl mx-auto space-y-5">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/95 border border-[#EBEBE7] text-xs font-semibold text-[#111111] shadow-xs">
-              <IndianRupee className="w-3.5 h-3.5 text-[#FF5C1C]" />
-              <span>₹15,000 – ₹20,000 / month + Performance Incentives</span>
+              <h1 className="text-3xl sm:text-5xl lg:text-[3.25rem] font-bold tracking-tight leading-[1.08]">
+                Work From Home —{" "}
+                <span className="text-[#FF5C1C]">Calling Job</span>
+              </h1>
+
+              <p className="text-sm sm:text-base lg:text-lg text-[#737370] max-w-xl mx-auto lg:mx-0 leading-relaxed">
+                Join Creightweb as a Remote Telecaller. Call local businesses
+                from your smartphone using our guided CRM app, pitch websites,
+                and earn a fixed monthly salary plus incentives.
+              </p>
+
+              {/* Two horizontal buttons strictly in 1 line */}
+              <div className="flex flex-nowrap items-center justify-center lg:justify-start gap-2.5 sm:gap-3 pt-1">
+                <Link
+                  href="/apply"
+                  className="btn-pill-orange px-4 sm:px-7 py-3 sm:py-3.5 text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 shadow-[0_8px_24px_rgba(255,92,28,0.28)]"
+                >
+                  <span>Apply Now</span>
+                  <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                </Link>
+                <Link
+                  href="/login"
+                  className="btn-pill-light px-4 sm:px-6 py-3 sm:py-3.5 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0"
+                >
+                  Already Registered? Login
+                </Link>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 pt-2 text-xs text-[#737370]">
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#12804A] shrink-0" />
+                  100% Free Joining
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#12804A] shrink-0" />
+                  Daily Verified Leads
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#12804A] shrink-0" />
+                  Monthly Bank / UPI Pay
+                </span>
+              </div>
             </div>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.08]">
-              Work From Home — Calling Job
-            </h1>
-
-            <p className="text-base sm:text-lg text-[#737370] max-w-2xl mx-auto leading-relaxed">
-              Join Creightweb as a Remote Telecaller. Call local businesses from
-              your smartphone using our simple CRM app, pitch websites, and
-              earn a fixed monthly salary plus incentives.
-            </p>
-
-            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-              <Link
-                href="/apply"
-                className="btn-pill-orange px-8 py-4 text-base inline-flex items-center gap-2 shadow-[0_8px_24px_rgba(255,92,28,0.28)]"
-              >
-                <span>Apply Now</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-              <Link
-                href="/login"
-                className="btn-pill-light px-6 py-4 text-sm font-semibold"
-              >
-                Already Registered? Login
-              </Link>
+            <div className="lg:col-span-5">
+              <div className="rounded-3xl bg-[#FFF8F5] border border-[#EBEBE7] p-4 sm:p-5">
+                <Image
+                  src="/illustrations/hero-caller.webp"
+                  alt="Creightweb remote telecaller working from home with headset and phone"
+                  width={1024}
+                  height={576}
+                  priority
+                  fetchPriority="high"
+                  sizes="(max-width: 1024px) 100vw, 460px"
+                  className="w-full h-auto rounded-2xl object-contain"
+                />
+              </div>
             </div>
           </div>
         </section>
@@ -549,72 +570,81 @@ export default async function LandingPage() {
 
       {/* Contact Footer */}
       <footer className="bg-white border-t border-[#EBEBE7]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-7 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div className="shrink-0">
             <div className="font-bold text-base">Creightweb Agency</div>
             <p className="text-xs text-[#737370] mt-0.5">
               Websites &amp; Digital Growth for Local Businesses
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-3 text-xs">
-            {contact.phone && (
-              <a
-                href={`tel:${contact.phone}`}
-                className="btn-pill-light px-3.5 py-2 inline-flex items-center gap-1.5"
-              >
-                <PhoneCall className="w-3.5 h-3.5 text-[#FF5C1C]" />
-                <span>{contact.phone}</span>
-              </a>
-            )}
-            {contact.whatsapp && (
-              <a
-                href={`https://wa.me/91${contact.whatsapp.replace(/\D/g, "").slice(-10)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-pill-light px-3.5 py-2 inline-flex items-center gap-1.5 text-[#12804A]"
-              >
-                <MessageCircle className="w-3.5 h-3.5" />
-                <span>WhatsApp</span>
-              </a>
-            )}
-            {contact.email && (
-              <a
-                href={`mailto:${contact.email}`}
-                className="btn-pill-light px-3.5 py-2 inline-flex items-center gap-1.5"
-              >
-                <Mail className="w-3.5 h-3.5" />
-                <span>{contact.email}</span>
-              </a>
-            )}
-            {contact.instagramUrl && (
-              <a
-                href={contact.instagramUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[#737370] hover:text-[#111111] font-medium"
-              >
-                Instagram
-              </a>
-            )}
-            {contact.facebookUrl && (
-              <a
-                href={contact.facebookUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[#737370] hover:text-[#111111] font-medium"
-              >
-                Facebook
-              </a>
-            )}
-            {contact.linkedinUrl && (
-              <a
-                href={contact.linkedinUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[#737370] hover:text-[#111111] font-medium"
-              >
-                LinkedIn
-              </a>
+
+          <div className="flex flex-col items-start md:items-end gap-2.5 max-w-full">
+            {/* 3 Contact Details strictly in 1 horizontal line */}
+            <div className="flex flex-nowrap items-center gap-2 overflow-x-auto max-w-full pb-1 md:pb-0 text-xs">
+              {contact.phone && (
+                <a
+                  href={`tel:${contact.phone}`}
+                  className="btn-pill-light px-3 py-1.5 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                >
+                  <PhoneCall className="w-3.5 h-3.5 text-[#FF5C1C] shrink-0" />
+                  <span>{contact.phone}</span>
+                </a>
+              )}
+              {contact.whatsapp && (
+                <a
+                  href={`https://wa.me/91${contact.whatsapp.replace(/\D/g, "").slice(-10)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-pill-light px-3 py-1.5 inline-flex items-center gap-1.5 text-[#12804A] whitespace-nowrap shrink-0"
+                >
+                  <MessageCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span>WhatsApp</span>
+                </a>
+              )}
+              {contact.email && (
+                <a
+                  href={`mailto:${contact.email}`}
+                  className="btn-pill-light px-3 py-1.5 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                >
+                  <Mail className="w-3.5 h-3.5 shrink-0" />
+                  <span>{contact.email}</span>
+                </a>
+              )}
+            </div>
+
+            {(contact.instagramUrl || contact.facebookUrl || contact.linkedinUrl) && (
+              <div className="flex flex-wrap items-center gap-3 text-xs">
+                {contact.instagramUrl && (
+                  <a
+                    href={contact.instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#737370] hover:text-[#111111] font-medium"
+                  >
+                    Instagram
+                  </a>
+                )}
+                {contact.facebookUrl && (
+                  <a
+                    href={contact.facebookUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#737370] hover:text-[#111111] font-medium"
+                  >
+                    Facebook
+                  </a>
+                )}
+                {contact.linkedinUrl && (
+                  <a
+                    href={contact.linkedinUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#737370] hover:text-[#111111] font-medium"
+                  >
+                    LinkedIn
+                  </a>
+                )}
+              </div>
             )}
           </div>
         </div>

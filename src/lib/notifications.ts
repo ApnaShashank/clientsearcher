@@ -167,6 +167,43 @@ export async function syncCallerEventNotifications(
       });
     }
   }
+
+  // 3. Remind caller if they have untouched assigned leads (>12h old)
+  const idleCutoffIso = new Date(Date.now() - 12 * 3600_000).toISOString();
+  const idleAssignedCount = leadCol
+    ? await leadCol.countDocuments({
+        assignedTo: callerId,
+        status: "Assigned",
+        assignedAt: { $lte: idleCutoffIso },
+        $or: [
+          { visibleFrom: null },
+          { visibleFrom: { $exists: false } },
+          { visibleFrom: { $lte: nowIso } },
+        ],
+      })
+    : memory.leads.filter(
+        (l) =>
+          l.assignedTo === callerId &&
+          l.status === "Assigned" &&
+          l.assignedAt &&
+          l.assignedAt <= idleCutoffIso &&
+          (!l.visibleFrom || l.visibleFrom <= nowIso)
+      ).length;
+
+  if (idleAssignedCount > 0) {
+    const alreadyIdleToday = existingNotifs.some(
+      (n) => n.type === "batch" && n.entityId === `idle_${todayStr}`
+    );
+    if (!alreadyIdleToday) {
+      await createNotification({
+        recipientId: callerId,
+        title: "Pending Leads Waiting!",
+        message: `Aapke Today queue me ${idleAssignedCount} lead(s) abhi pending hain. Calling start karein aur apna daily target complete karein!`,
+        type: "batch",
+        entityId: `idle_${todayStr}`,
+      });
+    }
+  }
 }
 
 /**

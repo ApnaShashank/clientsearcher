@@ -51,6 +51,10 @@ interface MetricsResponse {
     called: number;
     remaining: number;
     interested: number;
+    wonCount?: number;
+    wonRevenue?: number;
+    firstCallAt?: string | null;
+    lastCallAt?: string | null;
   }[];
 }
 
@@ -305,39 +309,70 @@ export default function AdminDashboardPage() {
               <>
                 {/* Mobile Card View */}
                 <div className="sm:hidden space-y-2.5">
-                  {data.callerToday.map((c) => (
-                    <div
-                      key={c.id}
-                      className="rounded-2xl bg-[#F9F9F7] border border-[#EBEBE7] p-3.5 space-y-2"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <div>
-                          <div className="font-semibold text-sm text-[#111111] flex items-center gap-1.5">
-                            <span>{c.name}</span>
-                            {!c.isActive && <StatusBadge label="Inactive" />}
+                  {data.callerToday.map((c) => {
+                    const targetPct = Math.min(100, Math.round((c.called / 40) * 100));
+                    const fmtTime = (iso?: string | null) =>
+                      iso
+                        ? new Date(iso).toLocaleTimeString("en-IN", {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })
+                        : "—";
+                    return (
+                      <div
+                        key={c.id}
+                        className="rounded-2xl bg-[#F9F9F7] border border-[#EBEBE7] p-3.5 space-y-2"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div>
+                            <div className="font-semibold text-sm text-[#111111] flex items-center gap-1.5">
+                              <span>{c.name}</span>
+                              {!c.isActive && <StatusBadge label="Inactive" />}
+                            </div>
+                            <div className="text-xs text-[#737370]">
+                              {c.homeCity}
+                              {c.firstCallAt
+                                ? ` · ${fmtTime(c.firstCallAt)}–${fmtTime(c.lastCallAt)}`
+                                : ""}
+                            </div>
                           </div>
-                          <div className="text-xs text-[#737370]">{c.homeCity}</div>
+                          <div className="text-right">
+                            <span className="text-xs font-bold text-[#FF5C1C] tabular-nums block">
+                              {c.interested} Interested
+                            </span>
+                            {(c.wonCount || 0) > 0 && (
+                              <span className="text-[11px] font-semibold text-[#12804A] tabular-nums">
+                                {c.wonCount} Won
+                                {c.wonRevenue
+                                  ? ` (₹${c.wonRevenue.toLocaleString("en-IN")})`
+                                  : ""}
+                              </span>
+                            )}
+                          </div>
                         </div>
-                        <span className="text-xs font-bold text-[#FF5C1C] tabular-nums">
-                          {c.interested} Interested
-                        </span>
+                        <div className="w-full h-1.5 bg-[#EBEBE7] rounded-full overflow-hidden">
+                          <div
+                            className="h-full bg-[#FF5C1C] rounded-full"
+                            style={{ width: `${targetPct}%` }}
+                          />
+                        </div>
+                        <div className="grid grid-cols-3 gap-2 text-center text-xs pt-1 border-t border-[#EBEBE7]">
+                          <div>
+                            <div className="text-[#737370]">Assigned</div>
+                            <div className="font-bold tabular-nums">{c.assigned}</div>
+                          </div>
+                          <div>
+                            <div className="text-[#737370]">Called</div>
+                            <div className="font-bold tabular-nums">{c.called}/40</div>
+                          </div>
+                          <div>
+                            <div className="text-[#737370]">Pending</div>
+                            <div className="font-bold tabular-nums">{c.remaining}</div>
+                          </div>
+                        </div>
                       </div>
-                      <div className="grid grid-cols-3 gap-2 text-center text-xs pt-1 border-t border-[#EBEBE7]">
-                        <div>
-                          <div className="text-[#737370]">Assigned</div>
-                          <div className="font-bold tabular-nums">{c.assigned}</div>
-                        </div>
-                        <div>
-                          <div className="text-[#737370]">Called</div>
-                          <div className="font-bold tabular-nums">{c.called}</div>
-                        </div>
-                        <div>
-                          <div className="text-[#737370]">Pending</div>
-                          <div className="font-bold tabular-nums">{c.remaining}</div>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
 
                 {/* Desktop / Tablet Table View */}
@@ -348,33 +383,57 @@ export default function AdminDashboardPage() {
                       <th className="pb-2.5 font-medium text-right">Assigned</th>
                       <th className="pb-2.5 font-medium text-right">Called</th>
                       <th className="pb-2.5 font-medium text-right">Pending</th>
-                      <th className="pb-2.5 font-medium text-right">Interested</th>
+                      <th className="pb-2.5 font-medium text-right">Int / Won</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#F2F2EE]">
-                    {data.callerToday.map((c) => (
-                      <tr key={c.id}>
-                        <td className="py-3 pr-2">
-                          <div className="font-semibold text-[#111111] flex items-center gap-2">
-                            <span>{c.name}</span>
-                            {!c.isActive && <StatusBadge label="Inactive" />}
-                          </div>
-                          <div className="text-xs text-[#737370]">{c.homeCity}</div>
-                        </td>
-                        <td className="py-3 text-right font-medium tabular-nums">
-                          {c.assigned}
-                        </td>
-                        <td className="py-3 text-right font-semibold text-[#111111] tabular-nums">
-                          {c.called}
-                        </td>
-                        <td className="py-3 text-right text-[#737370] tabular-nums">
-                          {c.remaining}
-                        </td>
-                        <td className="py-3 text-right font-semibold text-[#FF5C1C] tabular-nums">
-                          {c.interested}
-                        </td>
-                      </tr>
-                    ))}
+                    {data.callerToday.map((c) => {
+                      const fmtTime = (iso?: string | null) =>
+                        iso
+                          ? new Date(iso).toLocaleTimeString("en-IN", {
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })
+                          : "";
+                      return (
+                        <tr key={c.id}>
+                          <td className="py-3 pr-2">
+                            <div className="font-semibold text-[#111111] flex items-center gap-2">
+                              <span>{c.name}</span>
+                              {!c.isActive && <StatusBadge label="Inactive" />}
+                            </div>
+                            <div className="text-xs text-[#737370]">
+                              {c.homeCity}
+                              {c.firstCallAt
+                                ? ` · ${fmtTime(c.firstCallAt)}–${fmtTime(c.lastCallAt)}`
+                                : ""}
+                            </div>
+                          </td>
+                          <td className="py-3 text-right font-medium tabular-nums">
+                            {c.assigned}
+                          </td>
+                          <td className="py-3 text-right font-semibold text-[#111111] tabular-nums">
+                            {c.called}
+                            <span className="text-[11px] font-normal text-[#737370]">
+                              /40
+                            </span>
+                          </td>
+                          <td className="py-3 text-right text-[#737370] tabular-nums">
+                            {c.remaining}
+                          </td>
+                          <td className="py-3 text-right tabular-nums">
+                            <span className="font-semibold text-[#FF5C1C]">
+                              {c.interested}
+                            </span>
+                            {(c.wonCount || 0) > 0 && (
+                              <span className="block text-[11px] font-semibold text-[#12804A]">
+                                {c.wonCount} Won
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </>

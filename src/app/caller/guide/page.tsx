@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -10,6 +10,9 @@ import {
   CheckCircle2,
   XCircle,
   ShieldAlert,
+  Bookmark,
+  Play,
+  ExternalLink,
 } from "lucide-react";
 import { PricingRow } from "@/types/crm";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -29,6 +32,12 @@ function toDriveEmbedUrl(raw: string): string {
 }
 
 export default function CallerGuidePage() {
+  const [playVideo, setPlayVideo] = useState(false);
+  const [watchLater, setWatchLater] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return localStorage.getItem("creightweb_watch_later") === "1";
+  });
+
   const { data, isLoading } = useQuery<GuideResponse>({
     queryKey: ["caller-guide"],
     queryFn: async () => (await fetch("/api/admin/guide")).json(),
@@ -38,6 +47,17 @@ export default function CallerGuidePage() {
   const embedUrl = data?.trainingVideoUrl
     ? toDriveEmbedUrl(data.trainingVideoUrl)
     : "";
+
+  function toggleWatchLater() {
+    const next = !watchLater;
+    setWatchLater(next);
+    if (next) setPlayVideo(false);
+    try {
+      localStorage.setItem("creightweb_watch_later", next ? "1" : "0");
+    } catch {
+      // Ignore storage errors
+    }
+  }
 
   return (
     <div className="space-y-6">
@@ -50,24 +70,91 @@ export default function CallerGuidePage() {
         </p>
       </div>
 
-      {/* 1. Training Video */}
+      {/* 1. Training Video — fast click-to-play preview + Watch Later */}
       <div className="crm-card p-4 lg:p-6 space-y-3">
-        <div className="flex items-center gap-2">
-          <PlayCircle className="w-5 h-5 text-[#FF5C1C]" />
-          <h2 className="text-sm lg:text-base font-bold">
-            Pehle ye video dekho — client se baat kaise karni hai
-          </h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <PlayCircle className="w-5 h-5 text-[#FF5C1C] shrink-0" />
+            <h2 className="text-sm lg:text-base font-bold">
+              Pehle ye video dekho — client se baat kaise karni hai
+            </h2>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleWatchLater}
+              className={`px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 border transition-colors ${
+                watchLater
+                  ? "bg-[#FFF0EA] text-[#FF5C1C] border-[#FF5C1C]/30"
+                  : "bg-[#F9F9F7] text-[#737370] border-[#EBEBE7] hover:text-[#111111]"
+              }`}
+            >
+              <Bookmark className="w-3.5 h-3.5" />
+              <span>{watchLater ? "Saved for Later" : "Watch Later"}</span>
+            </button>
+            {data?.trainingVideoUrl && (
+              <a
+                href={data.trainingVideoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-pill-light px-3 py-1.5 text-xs inline-flex items-center gap-1"
+              >
+                <span>Open</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            )}
+          </div>
         </div>
+
         {isLoading ? (
           <Skeleton className="aspect-video w-full" />
-        ) : embedUrl ? (
-          <div className="aspect-video w-full rounded-2xl overflow-hidden bg-[#111111]">
-            <iframe
-              src={embedUrl}
-              className="w-full h-full border-0"
-              allow="autoplay; fullscreen"
-              title="Creightweb Training Video"
-            />
+        ) : embedUrl && !watchLater ? (
+          playVideo ? (
+            <div className="aspect-video w-full rounded-2xl overflow-hidden bg-[#111111]">
+              <iframe
+                src={embedUrl}
+                className="w-full h-full border-0"
+                allow="autoplay; fullscreen"
+                title="Creightweb Training Video"
+              />
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setPlayVideo(true)}
+              className="group relative aspect-video w-full rounded-2xl overflow-hidden bg-gradient-to-br from-[#141418] via-[#1C1C22] to-[#2A1812] border border-[#2B2B30] flex flex-col items-center justify-center gap-3 text-white p-6 text-center transition-transform hover:scale-[1.005]"
+            >
+              <div className="w-16 h-16 rounded-full bg-[#FF5C1C] text-white flex items-center justify-center shadow-[0_8px_24px_rgba(255,92,28,0.45)] group-hover:scale-110 transition-transform">
+                <Play className="w-7 h-7 fill-current ml-0.5" />
+              </div>
+              <div>
+                <div className="text-sm sm:text-base font-bold">
+                  Tap to Play Training Video
+                </div>
+                <p className="text-xs text-white/70 mt-0.5">
+                  3-minute Hinglish call training — client ko pitch kaise karein
+                </p>
+              </div>
+            </button>
+          )
+        ) : watchLater ? (
+          <div className="rounded-2xl bg-[#F9F9F7] border border-[#EBEBE7] p-4 flex items-center justify-between gap-3 text-xs">
+            <span className="text-[#737370]">
+              Video saved for later. Jab dekhna ho tab Play dabayein.
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setWatchLater(false);
+                setPlayVideo(true);
+                try {
+                  localStorage.setItem("creightweb_watch_later", "0");
+                } catch {}
+              }}
+              className="btn-pill-orange px-3.5 py-1.5 text-xs font-semibold shrink-0"
+            >
+              Play Now
+            </button>
           </div>
         ) : null}
       </div>

@@ -46,6 +46,14 @@ export async function POST(
     const note = String(body.note || "").trim();
     const followUpDate = body.followUpDate ? String(body.followUpDate) : null;
     const durationFeel = body.durationFeel as DurationFeel | undefined;
+    const dealValue =
+      outcome === "Won" && body.dealValue !== undefined && body.dealValue !== "" && body.dealValue !== null
+        ? Number(body.dealValue)
+        : null;
+    const advanceAmount =
+      outcome === "Won" && body.advanceAmount !== undefined && body.advanceAmount !== "" && body.advanceAmount !== null
+        ? Number(body.advanceAmount)
+        : null;
 
     if (!CALL_OUTCOMES.includes(outcome)) {
       return NextResponse.json(
@@ -73,6 +81,8 @@ export async function POST(
       note: note || undefined,
       followUpDate: outcome === "Callback" ? followUpDate : null,
       durationFeel,
+      ...(dealValue !== null ? { dealValue } : {}),
+      ...(advanceAmount !== null ? { advanceAmount } : {}),
     };
 
     await insertCallLog(callLog);
@@ -82,6 +92,8 @@ export async function POST(
       followUpDate: outcome === "Callback" ? followUpDate : null,
       lastCalledAt: nowIso,
       callCount: (lead.callCount || 0) + 1,
+      ...(dealValue !== null ? { dealValue } : {}),
+      ...(advanceAmount !== null ? { advanceAmount } : {}),
     });
 
     // Notify Admin on high-value outcomes
@@ -93,7 +105,7 @@ export async function POST(
       await createNotification({
         recipientId: "admin",
         title: `Lead Marked ${outcome}`,
-        message: `${auth.user.name} marked "${lead.businessName}" (${lead.city}) as ${outcome}.`,
+        message: `${auth.user.name} marked "${lead.businessName}" (${lead.city}) as ${outcome}${dealValue ? ` (₹${dealValue.toLocaleString("en-IN")})` : ""}.`,
         type: "outcome",
         entityId: lead.id,
       });

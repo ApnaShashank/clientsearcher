@@ -1,7 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import * as XLSX from "xlsx";
 import { requireAdmin } from "@/lib/auth";
-import { getExistingPhonesSet, insertLeads, makeId } from "@/lib/repo";
+import {
+  getAppSettings,
+  getExistingPhonesSet,
+  insertLeads,
+  makeId,
+  updateAppSettings,
+} from "@/lib/repo";
 import { isValidPhone, normalizePhone } from "@/lib/phone";
 import { logActivity } from "@/lib/activity";
 import {
@@ -300,6 +306,33 @@ export async function POST(request: NextRequest) {
 
     if (mode === "commit" && validLeads.length > 0) {
       await insertLeads(validLeads);
+
+      const settings = await getAppSettings();
+      const cityLowerSet = new Set(settings.cities.map((c) => c.toLowerCase()));
+      const catLowerSet = new Set(settings.categories.map((c) => c.toLowerCase()));
+      const newCities: string[] = [];
+      const newCategories: string[] = [];
+
+      for (const lead of validLeads) {
+        const c = lead.city.trim();
+        if (c && !cityLowerSet.has(c.toLowerCase())) {
+          cityLowerSet.add(c.toLowerCase());
+          newCities.push(c);
+        }
+        const cat = lead.category.trim();
+        if (cat && !catLowerSet.has(cat.toLowerCase())) {
+          catLowerSet.add(cat.toLowerCase());
+          newCategories.push(cat);
+        }
+      }
+
+      if (newCities.length > 0 || newCategories.length > 0) {
+        await updateAppSettings({
+          cities: [...settings.cities, ...newCities],
+          categories: [...settings.categories, ...newCategories],
+        });
+      }
+
       await logActivity({
         actorId: auth.user.id,
         actorName: auth.user.name,

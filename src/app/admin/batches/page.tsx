@@ -22,6 +22,8 @@ export default function AdminBatchesPage() {
   const [city, setCity] = useState("");
   const [area, setArea] = useState("");
   const [category, setCategory] = useState("");
+  const [websiteStatus, setWebsiteStatus] = useState("");
+  const [priority, setPriority] = useState("");
   const [count, setCount] = useState(25);
   const [callerId, setCallerId] = useState("");
   const [visibleFrom, setVisibleFrom] = useState(() => {
@@ -55,6 +57,8 @@ export default function AdminBatchesPage() {
   if (city) poolParams.set("city", city);
   if (area) poolParams.set("area", area);
   if (category) poolParams.set("category", category);
+  if (websiteStatus) poolParams.set("websiteStatus", websiteStatus);
+  if (priority) poolParams.set("priority", priority);
 
   const { data: poolData } = useQuery<{ total: number; leads: Lead[] }>({
     queryKey: ["unassigned-pool", poolParams.toString()],
@@ -94,6 +98,8 @@ export default function AdminBatchesPage() {
           city,
           area,
           category,
+          websiteStatus,
+          priority,
           count,
           callerId,
           visibleFrom: visibleFrom
@@ -253,6 +259,37 @@ export default function AdminBatchesPage() {
                   {c}
                 </option>
               ))}
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs text-[#737370] mb-1">
+              4. Website Status
+            </label>
+            <select
+              value={websiteStatus}
+              onChange={(e) => setWebsiteStatus(e.target.value)}
+              className="w-full bg-[#F9F9F7] border border-[#E2E2DC] rounded-xl px-3 py-2.5 text-sm"
+            >
+              <option value="">Any Website Status</option>
+              <option value="No Website">No Website (Best)</option>
+              <option value="Old Website">Old Website</option>
+              <option value="Website Down">Website Down</option>
+              <option value="Active Website">Active Website</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs text-[#737370] mb-1">
+              5. Priority
+            </label>
+            <select
+              value={priority}
+              onChange={(e) => setPriority(e.target.value)}
+              className="w-full bg-[#F9F9F7] border border-[#E2E2DC] rounded-xl px-3 py-2.5 text-sm"
+            >
+              <option value="">Any Priority</option>
+              <option value="Hot">Hot</option>
+              <option value="Warm">Warm</option>
+              <option value="Cold">Cold</option>
             </select>
           </div>
         </div>

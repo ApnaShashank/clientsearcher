@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import bcrypt from "bcryptjs";
 import { findUserByUsername } from "@/lib/repo";
 import {
@@ -48,13 +48,15 @@ export async function POST(request: NextRequest) {
 
     const token = await signSessionToken({ userId: user.id, role: user.role });
 
-    await logActivity({
-      actorId: user.id,
-      actorName: user.name,
-      actorRole: user.role,
-      action: `${user.role === "admin" ? "Admin" : "Caller"} logged in`,
-      entityType: "auth",
-      entityId: user.id,
+    after(async () => {
+      await logActivity({
+        actorId: user.id,
+        actorName: user.name,
+        actorRole: user.role,
+        action: `${user.role === "admin" ? "Admin" : "Caller"} logged in`,
+        entityType: "auth",
+        entityId: user.id,
+      });
     });
 
     const response = NextResponse.json({ user: toPublicUser(user) });

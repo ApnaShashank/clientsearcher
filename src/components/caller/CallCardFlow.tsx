@@ -42,6 +42,8 @@ export function CallCardFlow({
   const [note, setNote] = useState("");
   const [followUpDate, setFollowUpDate] = useState("");
   const [durationFeel, setDurationFeel] = useState<DurationFeel | "">("");
+  const [dealValue, setDealValue] = useState("");
+  const [advanceAmount, setAdvanceAmount] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -64,6 +66,11 @@ export function CallCardFlow({
           note: note.trim(),
           followUpDate: selectedOutcome === "Callback" ? followUpDate : null,
           durationFeel: durationFeel || undefined,
+          dealValue: selectedOutcome === "Won" && dealValue ? Number(dealValue) : undefined,
+          advanceAmount:
+            selectedOutcome === "Won" && advanceAmount
+              ? Number(advanceAmount)
+              : undefined,
         }),
       });
       const data = await res.json();
@@ -79,6 +86,8 @@ export function CallCardFlow({
       setNote("");
       setFollowUpDate("");
       setDurationFeel("");
+      setDealValue("");
+      setAdvanceAmount("");
       setShowAddress(false);
       onSaved();
     } catch {
@@ -94,6 +103,14 @@ export function CallCardFlow({
   const waHref = formatWhatsAppLink(
     waPhone,
     `Namaste ${lead.ownerName || lead.businessName} ji, Creightweb se baat kar raha hoon.`
+  );
+  const demoOrigin =
+    typeof window !== "undefined"
+      ? window.location.origin
+      : "https://creightweb.in";
+  const waDemoHref = formatWhatsAppLink(
+    waPhone,
+    `Namaste ${lead.ownerName || lead.businessName} ji!\n\nAapke *${lead.businessName}* (${lead.category}, ${lead.city}) ke liye hum ek modern website & Google Maps setup bana sakte hain jisse aapko roz naye local customers milenge.\n\nHamare live sample websites yahan dekhein:\n${demoOrigin}\n\nBatayein kab 2 minute baat kar sakte hain?`
   );
   const mapsHref = lead.googleMapsLink?.trim() || "";
   const igRaw = lead.instagramHandle?.trim() || "";
@@ -188,32 +205,39 @@ export function CallCardFlow({
           </a>
         </div>
 
-        {(mapsHref || igHref) && (
-          <div className="flex flex-wrap items-center gap-2">
-            {mapsHref && (
-              <a
-                href={mapsHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-pill-light px-3.5 py-2 text-xs inline-flex items-center gap-1.5 active:scale-[0.98]"
-              >
-                <MapPin className="w-3.5 h-3.5 text-[#FF5C1C]" />
-                <span>Maps</span>
-              </a>
-            )}
-            {igHref && (
-              <a
-                href={igHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-pill-light px-3.5 py-2 text-xs inline-flex items-center gap-1.5 active:scale-[0.98]"
-              >
-                <Sparkles className="w-3.5 h-3.5 text-[#FF5C1C]" />
-                <span>Instagram</span>
-              </a>
-            )}
-          </div>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <a
+            href={waDemoHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-pill-light px-3.5 py-2 text-xs inline-flex items-center gap-1.5 border-[#D7F0DF] bg-[#F2FBF5] text-[#12804A] font-semibold active:scale-[0.98]"
+          >
+            <MessageCircle className="w-3.5 h-3.5" />
+            <span>Send Demo on WhatsApp</span>
+          </a>
+          {mapsHref && (
+            <a
+              href={mapsHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-pill-light px-3.5 py-2 text-xs inline-flex items-center gap-1.5 active:scale-[0.98]"
+            >
+              <MapPin className="w-3.5 h-3.5 text-[#FF5C1C]" />
+              <span>Maps</span>
+            </a>
+          )}
+          {igHref && (
+            <a
+              href={igHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-pill-light px-3.5 py-2 text-xs inline-flex items-center gap-1.5 active:scale-[0.98]"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-[#FF5C1C]" />
+              <span>Instagram</span>
+            </a>
+          )}
+        </div>
       </div>
 
       {/* One-Tap Outcome Card */}
@@ -259,6 +283,37 @@ export function CallCardFlow({
                   onChange={(e) => setFollowUpDate(e.target.value)}
                   className="w-full bg-[#F9F9F7] border border-[#E2E2DC] rounded-2xl px-3.5 py-2.5 text-sm"
                 />
+              </div>
+            )}
+
+            {selectedOutcome === "Won" && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block text-xs font-semibold text-[#111111] mb-1">
+                    Package Deal Value (₹)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={dealValue}
+                    onChange={(e) => setDealValue(e.target.value)}
+                    placeholder="e.g. 5500"
+                    className="w-full bg-[#F9F9F7] border border-[#E2E2DC] rounded-2xl px-3.5 py-2.5 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#111111] mb-1">
+                    Advance Received (₹)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={advanceAmount}
+                    onChange={(e) => setAdvanceAmount(e.target.value)}
+                    placeholder="e.g. 2000"
+                    className="w-full bg-[#F9F9F7] border border-[#E2E2DC] rounded-2xl px-3.5 py-2.5 text-sm"
+                  />
+                </div>
               </div>
             )}
 

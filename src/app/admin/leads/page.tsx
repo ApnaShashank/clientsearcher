@@ -55,6 +55,7 @@ export default function AdminLeadsPage() {
   const [status, setStatus] = useState(searchParams.get("status") || "");
   const [assigned, setAssigned] = useState("");
   const [q, setQ] = useState(searchParams.get("q") || "");
+  const [debouncedQ, setDebouncedQ] = useState(q);
   const [page, setPage] = useState(1);
 
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -65,6 +66,12 @@ export default function AdminLeadsPage() {
 
   const [drawerLeadId, setDrawerLeadId] = useState<string | null>(null);
   const [recycling, setRecycling] = useState(false);
+  const [bulkRecycling, setBulkRecycling] = useState(false);
+
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedQ(q), 300);
+    return () => clearTimeout(t);
+  }, [q]);
 
   useEffect(() => {
     const urlQ = searchParams.get("q");
@@ -95,7 +102,7 @@ export default function AdminLeadsPage() {
   if (priority) params.set("priority", priority);
   if (status) params.set("status", status);
   if (assigned) params.set("assigned", assigned);
-  if (q) params.set("q", q);
+  if (debouncedQ) params.set("q", debouncedQ);
 
   const { data: leadsData, isLoading } = useQuery<{
     leads: Lead[];
@@ -228,6 +235,39 @@ export default function AdminLeadsPage() {
     }
   }
 
+  async function handleBulkRecycle() {
+    if (
+      !confirm(
+        "Recycle all leads marked 'No Answer' or 'Busy' (with 2+ call attempts) back to Unassigned pool?"
+      )
+    ) {
+      return;
+    }
+    setBulkRecycling(true);
+    try {
+      const res = await fetch("/api/admin/leads/recycle", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ minCallCount: 2 }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error || "Failed to recycle leads");
+        return;
+      }
+      queryClient.invalidateQueries({ queryKey: ["admin-leads"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-metrics"] });
+      queryClient.invalidateQueries({ queryKey: ["unassigned-pool"] });
+      toast.success(
+        data.recycledCount > 0
+          ? `Recycled ${data.recycledCount} unanswered lead(s) to Unassigned pool`
+          : "No unanswered leads (2+ calls) found to recycle"
+      );
+    } finally {
+      setBulkRecycling(false);
+    }
+  }
+
   return (
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -237,17 +277,31 @@ export default function AdminLeadsPage() {
             {total} leads matching current filters
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={bulkRecycling}
+            onClick={handleBulkRecycle}
+            className="btn-pill-light px-3.5 py-2 text-xs sm:text-sm inline-flex items-center gap-1.5 disabled:opacity-60"
+            title="Move No Answer / Busy leads (2+ calls) back to Unassigned"
+          >
+            {bulkRecycling ? (
+              <Spinner className="w-4 h-4" />
+            ) : (
+              <RotateCcw className="w-4 h-4 text-[#FF5C1C]" />
+            )}
+            <span>Recycle Unanswered</span>
+          </button>
           <Link
             href="/admin/import"
-            className="btn-pill-light px-4 py-2 text-sm inline-flex items-center gap-1.5"
+            className="btn-pill-light px-4 py-2 text-xs sm:text-sm inline-flex items-center gap-1.5"
           >
             <Upload className="w-4 h-4" />
             Import
           </Link>
           <Link
             href="/admin/leads/new"
-            className="btn-pill-dark px-4 py-2 text-sm inline-flex items-center gap-1.5"
+            className="btn-pill-dark px-4 py-2 text-xs sm:text-sm inline-flex items-center gap-1.5"
           >
             <Plus className="w-4 h-4" />
             Add Lead

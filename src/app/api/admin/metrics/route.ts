@@ -187,6 +187,14 @@ export async function GET() {
                         ],
                       },
                     },
+                    wonCount: {
+                      $sum: { $cond: [{ $eq: ["$outcome", "Won"] }, 1, 0] },
+                    },
+                    wonRevenue: {
+                      $sum: { $ifNull: ["$dealValue", 0] },
+                    },
+                    firstCallAt: { $min: "$calledAt" },
+                    lastCallAt: { $max: "$calledAt" },
                   },
                 },
               ],
@@ -226,11 +234,25 @@ export async function GET() {
       });
     }
 
-    const callCallerMap = new Map<string, { called: number; interested: number }>();
+    const callCallerMap = new Map<
+      string,
+      {
+        called: number;
+        interested: number;
+        wonCount: number;
+        wonRevenue: number;
+        firstCallAt: string | null;
+        lastCallAt: string | null;
+      }
+    >();
     for (const row of callAgg[0]?.byCallerToday || []) {
       callCallerMap.set(row._id, {
         called: row.called,
         interested: row.interested,
+        wonCount: row.wonCount || 0,
+        wonRevenue: row.wonRevenue || 0,
+        firstCallAt: row.firstCallAt || null,
+        lastCallAt: row.lastCallAt || null,
       });
     }
 
@@ -244,6 +266,10 @@ export async function GET() {
       called: callCallerMap.get(c.id)?.called || 0,
       remaining: leadCallerMap.get(c.id)?.remaining || 0,
       interested: callCallerMap.get(c.id)?.interested || 0,
+      wonCount: callCallerMap.get(c.id)?.wonCount || 0,
+      wonRevenue: callCallerMap.get(c.id)?.wonRevenue || 0,
+      firstCallAt: callCallerMap.get(c.id)?.firstCallAt || null,
+      lastCallAt: callCallerMap.get(c.id)?.lastCallAt || null,
     }));
 
     return NextResponse.json({

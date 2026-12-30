@@ -17,16 +17,16 @@
 
 html.dark {
   color-scheme: dark;
-  --background: #0E0E10;
-  --card: #18181B;
-  --card-muted: #202024;
-  --border: #2B2B30;
+  --background: #000000;
+  --card: #0E0E11;
+  --card-muted: #16161A;
+  --border: #222228;
   --text-primary: #F5F5F3;
   --text-muted: #A1A1AA;
   --accent: #FF5C1C;
   --accent-soft: #2A1812;
   --chart-bar: #E4E4E7;
-  --chart-grid: #27272A;
+  --chart-grid: #222228;
   --chart-tick: #A1A1AA;
 }
 
@@ -132,22 +132,23 @@ html.dark .btn-pill-light:hover {
 
 /* Dark mode surface & text overrides for Finexy palette */
 html.dark .bg-\[\#F5F5F3\] {
-  background-color: #0E0E10 !important;
+  background-color: #000000 !important;
 }
 html.dark .bg-\[\#F5F5F3\]\/90,
 html.dark .bg-\[\#F5F5F3\]\/95 {
-  background-color: rgba(14, 14, 16, 0.92) !important;
+  background-color: rgba(0, 0, 0, 0.92) !important;
 }
 html.dark .bg-white,
 html.dark .bg-white\/95,
 html.dark .bg-white\/90,
 html.dark .focus\:bg-white:focus {
-  background-color: #18181B !important;
+  background-color: #0E0E11 !important;
 }
 html.dark .bg-\[\#F9F9F7\],
 html.dark .bg-\[\#F3F3F0\],
-html.dark .bg-\[\#F2F2EE\] {
-  background-color: #202024 !important;
+html.dark .bg-\[\#F2F2EE\],
+html.dark .bg-\[\#EBEBE7\] {
+  background-color: #16161A !important;
 }
 html.dark .hover\:bg-\[\#F5F5F3\]:hover,
 html.dark .hover\:bg-\[\#EBEBE7\]:hover {

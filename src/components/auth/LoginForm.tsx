@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Lock, User } from "lucide-react";
@@ -16,6 +16,11 @@ export function LoginForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    router.prefetch("/admin");
+    router.prefetch("/caller");
+  }, [router]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -39,11 +44,10 @@ export function LoginForm() {
 
       toast.success(`Welcome back, ${data.user?.name || "User"}!`);
       if (data.user?.role === "admin") {
-        router.push("/admin");
+        router.replace("/admin");
       } else {
-        router.push("/caller");
+        router.replace("/caller");
       }
-      router.refresh();
     } catch {
       const msg = "Network error. Please try again.";
       setError(msg);

@@ -1,16 +1,57 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bell, CheckCheck } from "lucide-react";
+import { Bell, BellRing, CheckCheck } from "lucide-react";
 import { AppNotification } from "@/types/crm";
 import { useToast } from "./Toast";
+
+function showNativeNotification(title: string, message: string) {
+  if (typeof window === "undefined" || !("Notification" in window)) return;
+  if (Notification.permission !== "granted") return;
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.ready
+      .then((reg) => {
+        reg.showNotification(title, {
+          body: message,
+          icon: "/creightweb-logo.png",
+          badge: "/creightweb-logo.png",
+          tag: `cw-${Date.now()}`,
+        });
+      })
+      .catch(() => {
+        try {
+          new Notification(title, { body: message, icon: "/creightweb-logo.png" });
+        } catch {
+          // Ignore environments blocking Notification constructor
+        }
+      });
+  } else {
+    try {
+      new Notification(title, { body: message, icon: "/creightweb-logo.png" });
+    } catch {
+      // Ignore
+    }
+  }
+}
 
 export function NotificationBell() {
   const queryClient = useQueryClient();
   const toast = useToast();
   const [open, setOpen] = useState(false);
   const [markingAll, setMarkingAll] = useState(false);
+  const [perm, setPerm] = useState<NotificationPermission | "unsupported">(
+    "unsupported"
+  );
+  const initializedRef = useRef(false);
+  const seenIdsRef = useRef<Set<string>>(new Set());
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && "Notification" in window) {
+      setPerm(Notification.permission);
+    }
+  }, []);
 
   const { data } = useQuery<{
     notifications: AppNotification[];
@@ -22,12 +63,52 @@ export function NotificationBell() {
       if (!res.ok) return { notifications: [], unreadCount: 0 };
       return res.json();
     },
-    staleTime: 30_000,
-    refetchInterval: 60_000,
+    staleTime: 10_000,
+    refetchInterval: 15_000,
+    refetchOnWindowFocus: true,
   });
 
   const notifications = data?.notifications || [];
   const unreadCount = data?.unreadCount || 0;
+
+  useEffect(() => {
+    if (!data?.notifications) return;
+    if (!initializedRef.current) {
+      for (const n of data.notifications) {
+        seenIdsRef.current.add(n.id);
+      }
+      initializedRef.current = true;
+      return;
+    }
+
+    for (const n of data.notifications) {
+      if (!seenIdsRef.current.has(n.id)) {
+        seenIdsRef.current.add(n.id);
+        if (!n.isRead) {
+          showNativeNotification(n.title, n.message);
+        }
+      }
+    }
+  }, [data]);
+
+  async function requestPushPermission() {
+    if (typeof window === "undefined" || !("Notification" in window)) return;
+    try {
+      const res = await Notification.requestPermission();
+      setPerm(res);
+      if (res === "granted") {
+        toast.success("Notification bar alerts enabled!");
+        showNativeNotification(
+          "Creightweb Alerts Enabled",
+          "Ab aapko naye leads aur updates seedha notification bar me milenge."
+        );
+      } else {
+        toast.error("Notification permission denied");
+      }
+    } catch {
+      toast.error("Notifications not supported on this browser");
+    }
+  }
 
   async function markRead(id: string) {
     await fetch("/api/notifications", {
@@ -76,21 +157,33 @@ export function NotificationBell() {
             onClick={() => setOpen(false)}
           />
           <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white border border-[#EBEBE7] rounded-3xl shadow-xl z-50 overflow-hidden">
-            <div className="px-4 py-3 border-b border-[#EBEBE7] flex items-center justify-between">
+            <div className="px-4 py-3 border-b border-[#EBEBE7] flex items-center justify-between gap-2">
               <span className="text-sm font-bold">
                 Notifications {unreadCount > 0 ? `(${unreadCount})` : ""}
               </span>
-              {unreadCount > 0 && (
-                <button
-                  type="button"
-                  disabled={markingAll}
-                  onClick={markAllRead}
-                  className="text-xs font-semibold text-[#FF5C1C] hover:underline inline-flex items-center gap-1 disabled:opacity-50"
-                >
-                  <CheckCheck className="w-3.5 h-3.5" />
-                  {markingAll ? "Marking..." : "Mark all read"}
-                </button>
-              )}
+              <div className="flex items-center gap-2">
+                {perm === "default" && (
+                  <button
+                    type="button"
+                    onClick={requestPushPermission}
+                    className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#FFF0EA] text-[#FF5C1C] hover:opacity-90 inline-flex items-center gap-1"
+                  >
+                    <BellRing className="w-3 h-3" />
+                    Enable Alerts
+                  </button>
+                )}
+                {unreadCount > 0 && (
+                  <button
+                    type="button"
+                    disabled={markingAll}
+                    onClick={markAllRead}
+                    className="text-xs font-semibold text-[#FF5C1C] hover:underline inline-flex items-center gap-1 disabled:opacity-50"
+                  >
+                    <CheckCheck className="w-3.5 h-3.5" />
+                    {markingAll ? "Marking..." : "Mark all"}
+                  </button>
+                )}
+              </div>
             </div>
 
             <div className="max-h-80 overflow-y-auto divide-y divide-[#F2F2EE]">

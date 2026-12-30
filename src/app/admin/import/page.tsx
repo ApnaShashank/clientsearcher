@@ -89,6 +89,7 @@ export default function ImportLeadsPage() {
         setPreview(data);
         queryClient.invalidateQueries({ queryKey: ["admin-leads"] });
         queryClient.invalidateQueries({ queryKey: ["admin-metrics"] });
+        queryClient.invalidateQueries({ queryKey: ["crm-settings"] });
         toast.success(`Imported ${data.validCount} leads successfully!`);
       }
     } catch {

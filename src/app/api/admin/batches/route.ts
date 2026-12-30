@@ -172,6 +172,8 @@ export async function POST(request: NextRequest) {
     const city = String(body.city || "").trim();
     const area = String(body.area || "").trim().toLowerCase();
     const category = String(body.category || "").trim();
+    const websiteStatus = String(body.websiteStatus || "").trim();
+    const priority = String(body.priority || "").trim();
 
     if (!callerId) {
       return NextResponse.json(
@@ -211,6 +213,8 @@ export async function POST(request: NextRequest) {
         if (city) query.city = city;
         if (area) query.area = { $regex: area, $options: "i" };
         if (category) query.category = category;
+        if (websiteStatus) query.websiteStatus = websiteStatus;
+        if (priority) query.priority = priority;
       }
       const cursor = leadCol.find(query).sort({ createdAt: -1 });
       if (explicitLeadIds.length === 0 && count > 0) {
@@ -229,6 +233,8 @@ export async function POST(request: NextRequest) {
           if (city && l.city !== city) return false;
           if (area && !l.area.toLowerCase().includes(area)) return false;
           if (category && l.category !== category) return false;
+          if (websiteStatus && l.websiteStatus !== websiteStatus) return false;
+          if (priority && l.priority !== priority) return false;
           return true;
         });
         selectedLeads = count > 0 ? filtered.slice(0, count) : filtered;

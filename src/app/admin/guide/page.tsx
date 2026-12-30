@@ -280,37 +280,51 @@ export default function AdminGuidePage() {
           />
         </div>
 
-        <div className="space-y-2.5">
-          <label className="text-sm font-bold block">
-            Negotiation Rules (Rate kaise rakhe)
-          </label>
-          {rules.map((r, idx) => (
-            <div key={idx} className="flex items-start gap-2">
-              <textarea
-                rows={2}
-                value={r}
-                onChange={(e) => {
-                  const next = [...rules];
-                  next[idx] = e.target.value;
-                  setRules(next);
-                }}
-                className="flex-1 bg-[#F9F9F7] border border-[#E2E2DC] rounded-xl px-3 py-2 text-xs"
-              />
-              <button
-                type="button"
-                onClick={() => setRules(rules.filter((_, i) => i !== idx))}
-                className="p-2 text-[#737370] hover:text-[#C92A2A]"
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <label className="text-sm font-bold block">
+              Negotiation Rules (Rate kaise rakhe)
+            </label>
+            <span className="text-xs text-[#737370]">
+              {rules.length} active rule{rules.length === 1 ? "" : "s"}
+            </span>
+          </div>
+          <div className="space-y-2.5">
+            {rules.map((r, idx) => (
+              <div
+                key={idx}
+                className="flex items-start gap-2.5 bg-[#F9F9F7] border border-[#EBEBE7] rounded-2xl p-3"
               >
-                <Trash2 className="w-4 h-4" />
-              </button>
-            </div>
-          ))}
-          <div className="flex gap-2">
+                <span className="w-6 h-6 rounded-full bg-[#FF5C1C] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                  {idx + 1}
+                </span>
+                <textarea
+                  rows={2}
+                  value={r}
+                  onChange={(e) => {
+                    const next = [...rules];
+                    next[idx] = e.target.value;
+                    setRules(next);
+                  }}
+                  className="flex-1 bg-white border border-[#E2E2DC] rounded-xl px-3 py-2 text-xs leading-relaxed resize-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setRules(rules.filter((_, i) => i !== idx))}
+                  className="p-2 rounded-full text-[#737370] hover:text-[#C92A2A] hover:bg-[#FEECEC] shrink-0"
+                  title="Delete rule"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            ))}
+          </div>
+          <div className="flex flex-col sm:flex-row gap-2 pt-1">
             <input
               value={newRule}
               onChange={(e) => setNewRule(e.target.value)}
               placeholder="Add another negotiation rule..."
-              className="flex-1 bg-[#F9F9F7] border border-[#E2E2DC] rounded-full px-4 py-2 text-xs"
+              className="flex-1 bg-[#F9F9F7] border border-[#E2E2DC] rounded-full px-4 py-2.5 text-xs"
             />
             <button
               type="button"
@@ -320,8 +334,9 @@ export default function AdminGuidePage() {
                   setNewRule("");
                 }
               }}
-              className="btn-pill-light px-4 py-2 text-xs"
+              className="btn-pill-light px-5 py-2.5 text-xs font-semibold inline-flex items-center justify-center gap-1.5"
             >
+              <Plus className="w-3.5 h-3.5" />
               Add Rule
             </button>
           </div>

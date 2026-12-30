@@ -7,7 +7,7 @@ import {
   syncCallerEventNotifications,
 } from "@/lib/notifications";
 
-const SYNC_INTERVAL_MS = 10 * 60_000;
+const SYNC_INTERVAL_MS = 3 * 60_000;
 const lastSyncByRecipient = new Map<string, number>();
 
 export async function GET() {

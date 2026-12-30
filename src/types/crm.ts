@@ -65,6 +65,8 @@ export interface Lead {
   followUpDate?: string | null;
   lastCalledAt?: string | null;
   callCount: number;
+  dealValue?: number | null;
+  advanceAmount?: number | null;
   createdBy: string;
   createdAt: string;
   updatedAt: string;

@@ -36,6 +36,38 @@ function showNativeNotification(title: string, message: string) {
   }
 }
 
+function playNotificationSound() {
+  if (typeof window === "undefined") return;
+  try {
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext })
+        .webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+
+    const playTone = (freq: number, start: number, dur: number) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.exponentialRampToValueAtTime(0.14, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + dur);
+    };
+
+    playTone(784, now, 0.16);
+    playTone(1046.5, now + 0.12, 0.24);
+  } catch {
+    // Ignore autoplay-blocked audio errors
+  }
+}
+
 export function NotificationBell() {
   const queryClient = useQueryClient();
   const toast = useToast();
@@ -81,11 +113,16 @@ export function NotificationBell() {
       return;
     }
 
+    let played = false;
     for (const n of data.notifications) {
       if (!seenIdsRef.current.has(n.id)) {
         seenIdsRef.current.add(n.id);
         if (!n.isRead) {
           showNativeNotification(n.title, n.message);
+          if (!played) {
+            playNotificationSound();
+            played = true;
+          }
         }
       }
     }

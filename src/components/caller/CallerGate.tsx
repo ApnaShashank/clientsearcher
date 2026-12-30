@@ -38,6 +38,24 @@ export function CallerGate({
     }
   }, [user.approvalStatus, user.agreementSigned, pathname, router]);
 
+  useEffect(() => {
+    if (user.approvalStatus !== "Pending") return;
+    const timer = setInterval(async () => {
+      try {
+        const res = await fetch("/api/auth/me?optional=1");
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data?.user?.approvalStatus === "Approved") {
+          toast.success("Account approved! Opening your Caller Panel...");
+          router.refresh();
+        }
+      } catch {
+        // Ignore polling errors
+      }
+    }, 15_000);
+    return () => clearInterval(timer);
+  }, [user.approvalStatus, router, toast]);
+
   async function handleLogout() {
     await fetch("/api/auth/logout", { method: "POST" });
     queryClient.clear();

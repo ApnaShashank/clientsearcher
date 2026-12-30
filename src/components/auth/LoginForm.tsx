@@ -87,7 +87,7 @@ export function LoginForm() {
                 autoComplete="username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="e.g. admin or caller username"
+                placeholder="Enter your username"
                 className="w-full bg-[#F9F9F7] border border-[#E2E2DC] rounded-2xl pl-10 pr-4 py-3 text-sm focus:outline-none focus:border-[#111111] focus:bg-white"
               />
             </div>

@@ -122,22 +122,53 @@ export function CallCardFlow({
 
   return (
     <div className="space-y-4">
-      {/* Main Lead Card */}
-      <div className="crm-card p-5 lg:p-6 space-y-4">
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <span className="inline-block text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#F5F5F3] text-[#737370] mb-1.5">
-              {lead.category}
-            </span>
-            <h2 className="text-xl lg:text-2xl font-bold leading-snug text-[#111111]">
+      {/* Redesigned Modern Lead Card */}
+      <div className="crm-card p-5 lg:p-6 space-y-4 border-t-4 border-t-[#FF5C1C]">
+        <div className="flex items-start justify-between gap-3">
+          <div className="space-y-1.5 min-w-0">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="inline-flex items-center text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#F5F5F3] text-[#737370]">
+                {lead.category}
+              </span>
+              <span
+                className={`inline-flex items-center text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
+                  lead.websiteStatus === "No Website"
+                    ? "bg-[#E6F9EE] text-[#12804A]"
+                    : "bg-[#FFF7E6] text-[#B86B00]"
+                }`}
+              >
+                {lead.websiteStatus}
+              </span>
+              {lead.priority === "Hot" && (
+                <span className="inline-flex items-center text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#FFF0EA] text-[#FF5C1C]">
+                  Hot Lead
+                </span>
+              )}
+            </div>
+
+            <h2 className="text-xl lg:text-2xl font-bold leading-snug text-[#111111] tracking-tight">
               {lead.businessName}
             </h2>
-            <p className="text-sm text-[#737370] mt-0.5">
-              {lead.area ? `${lead.area}, ` : ""}
-              {lead.city}
-              {lead.ownerName ? ` · ${lead.ownerName}` : ""}
-            </p>
+
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-[#737370]">
+              <span className="inline-flex items-center gap-1">
+                <MapPin className="w-3.5 h-3.5 text-[#FF5C1C] shrink-0" />
+                {lead.area ? `${lead.area}, ` : ""}
+                {lead.city}
+              </span>
+              {lead.ownerName && (
+                <span className="font-medium text-[#111111]">
+                  · {lead.ownerName}
+                </span>
+              )}
+              {lead.callCount > 0 && (
+                <span className="text-[11px] px-2 py-0.5 rounded-full bg-[#F9F9F7] border border-[#EBEBE7]">
+                  {lead.callCount} prev call{lead.callCount > 1 ? "s" : ""}
+                </span>
+              )}
+            </div>
           </div>
+
           {lead.googleRating && (
             <div className="flex items-center gap-1 bg-[#FFF7E6] text-[#B86B00] px-2.5 py-1 rounded-full text-xs font-bold shrink-0">
               <Star className="w-3.5 h-3.5 fill-current" />
@@ -147,15 +178,20 @@ export function CallCardFlow({
         </div>
 
         {/* One-line Pitch Hint */}
-        <div className="bg-[#FFF0EA] border border-[#FFD9C8] rounded-2xl p-3.5 flex items-start gap-2.5">
+        <div className="bg-[#FFF0EA] border-l-4 border-l-[#FF5C1C] border border-[#FFD9C8] rounded-2xl p-3.5 flex items-start gap-2.5">
           <Sparkles className="w-4 h-4 text-[#FF5C1C] shrink-0 mt-0.5" />
-          <p className="text-xs lg:text-sm font-semibold text-[#111111] leading-relaxed">
-            {lead.pitchHint}
-          </p>
+          <div className="space-y-0.5">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-[#FF5C1C]">
+              Pitch Hint
+            </div>
+            <p className="text-xs lg:text-sm font-semibold text-[#111111] leading-relaxed">
+              {lead.pitchHint}
+            </p>
+          </div>
         </div>
 
         {lead.lastNote && (
-          <div className="text-xs bg-[#F9F9F7] rounded-2xl px-3.5 py-2.5 text-[#737370]">
+          <div className="text-xs bg-[#F9F9F7] border border-[#EBEBE7] rounded-2xl px-3.5 py-2.5 text-[#737370]">
             <span className="font-semibold text-[#111111]">Last note:</span>{" "}
             {lead.lastNote}
           </div>

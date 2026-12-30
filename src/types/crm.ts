@@ -94,6 +94,9 @@ export interface User {
   preferredCallCityArea?: string;
   workExperience?: string;
   currentOccupation?: string;
+  workMode?: string;
+  dailyCallCommitment?: string;
+  preferredTimeSlot?: string;
   languagesSpoken?: string[];
   idProofType?: "Aadhaar" | "PAN";
   idProofNumber?: string;

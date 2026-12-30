@@ -26,6 +26,9 @@ export async function POST(request: NextRequest) {
     const preferredCallCityArea = String(body.preferredCallCityArea || "").trim();
     const workExperience = String(body.workExperience || "").trim();
     const currentOccupation = String(body.currentOccupation || "").trim();
+    const workMode = String(body.workMode || "Full-time").trim();
+    const dailyCallCommitment = String(body.dailyCallCommitment || "25-40 calls/day").trim();
+    const preferredTimeSlot = String(body.preferredTimeSlot || "10 AM - 6 PM").trim();
     const languagesSpoken = Array.isArray(body.languagesSpoken)
       ? body.languagesSpoken.map(String)
       : String(body.languagesSpoken || "")
@@ -94,6 +97,9 @@ export async function POST(request: NextRequest) {
       preferredCallCityArea,
       workExperience,
       currentOccupation,
+      workMode,
+      dailyCallCommitment,
+      preferredTimeSlot,
       languagesSpoken,
       idProofType,
       idProofNumber,

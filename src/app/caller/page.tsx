@@ -2,9 +2,10 @@
 
 import React, { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, ChevronRight } from "lucide-react";
+import { CheckCircle2, ChevronRight, Send } from "lucide-react";
 import { CallCardFlow, CallerLeadItem } from "@/components/caller/CallCardFlow";
-import { Skeleton } from "@/components/ui/Skeleton";
+import { Skeleton, Spinner } from "@/components/ui/Skeleton";
+import { useToast } from "@/components/ui/Toast";
 
 interface TodayResponse {
   queue: CallerLeadItem[];
@@ -17,7 +18,31 @@ interface TodayResponse {
 
 export default function CallerTodayPage() {
   const queryClient = useQueryClient();
+  const toast = useToast();
   const [selectedLeadId, setSelectedLeadId] = useState<string | null>(null);
+  const [requestCount, setRequestCount] = useState(30);
+  const [requesting, setRequesting] = useState(false);
+
+  async function handleRequestLeads() {
+    setRequesting(true);
+    try {
+      const res = await fetch("/api/caller/request-leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ count: requestCount }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        toast.error(json.error || "Could not send request");
+      } else {
+        toast.success(`Requested ${requestCount} more leads from Admin!`);
+      }
+    } catch {
+      toast.error("Network error while sending request");
+    } finally {
+      setRequesting(false);
+    }
+  }
 
   const { data, isLoading } = useQuery<TodayResponse>({
     queryKey: ["caller-today"],
@@ -136,15 +161,48 @@ export default function CallerTodayPage() {
             </div>
           </div>
         ) : !currentLead ? (
-          <div className="crm-card p-8 lg:p-12 text-center space-y-3">
+          <div className="crm-card p-8 lg:p-12 text-center space-y-4">
             <div className="w-12 h-12 rounded-full bg-[#E6F9EE] text-[#12804A] flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-6 h-6" />
             </div>
-            <h2 className="text-lg font-bold">All caught up!</h2>
-            <p className="text-xs lg:text-sm text-[#737370] max-w-sm mx-auto">
-              No more fresh leads in your Today queue. Check Follow-ups or ask
-              Admin for a new batch.
-            </p>
+            <div className="space-y-1.5">
+              <h2 className="text-lg font-bold">All caught up!</h2>
+              <p className="text-xs lg:text-sm text-[#737370] max-w-sm mx-auto">
+                No more fresh leads in your Today queue. Check Follow-ups or
+                request more leads from Admin.
+              </p>
+            </div>
+            <div className="pt-2 flex flex-col items-center gap-3">
+              <div className="inline-flex items-center gap-1.5 bg-[#F9F9F7] border border-[#EBEBE7] rounded-full p-1">
+                {[20, 30, 50, 100].map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    onClick={() => setRequestCount(n)}
+                    className={`px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
+                      requestCount === n
+                        ? "bg-[#111111] text-white"
+                        : "text-[#737370]"
+                    }`}
+                  >
+                    {n}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                disabled={requesting}
+                onClick={handleRequestLeads}
+                className="btn-pill-orange px-6 py-3 text-xs sm:text-sm inline-flex items-center gap-2 disabled:opacity-60"
+              >
+                {requesting ? (
+                  <Spinner className="w-4 h-4" />
+                ) : (
+                  <Send className="w-4 h-4" />
+                )}
+                <span>Request {requestCount} More Leads</span>
+              </button>
+            </div>
           </div>
         ) : (
           <CallCardFlow

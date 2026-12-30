@@ -26,6 +26,9 @@ export default function ApplyPage() {
   const [preferredCallCityArea, setPreferredCallCityArea] = useState("");
   const [workExperience, setWorkExperience] = useState("");
   const [currentOccupation, setCurrentOccupation] = useState("");
+  const [workMode, setWorkMode] = useState("Full-time");
+  const [dailyCallCommitment, setDailyCallCommitment] = useState("25-40 calls/day");
+  const [preferredTimeSlot, setPreferredTimeSlot] = useState("10 AM - 6 PM");
   const [languagesSpoken, setLanguagesSpoken] = useState("Hindi, Hinglish");
   const [idProofType, setIdProofType] = useState<"Aadhaar" | "PAN">("Aadhaar");
   const [idProofNumber, setIdProofNumber] = useState("");
@@ -56,6 +59,9 @@ export default function ApplyPage() {
           preferredCallCityArea,
           workExperience,
           currentOccupation,
+          workMode,
+          dailyCallCommitment,
+          preferredTimeSlot,
           languagesSpoken: languagesSpoken
             .split(",")
             .map((s) => s.trim())
@@ -301,6 +307,47 @@ export default function ApplyPage() {
                     placeholder="e.g. Fresher or 1 year telecalling"
                     className="w-full bg-[#F9F9F7] border border-[#E2E2DC] rounded-xl px-3.5 py-2.5 text-sm"
                   />
+                </div>
+                <div>
+                  <label className="block text-xs text-[#737370] mb-1">
+                    Work Availability *
+                  </label>
+                  <select
+                    value={workMode}
+                    onChange={(e) => setWorkMode(e.target.value)}
+                    className="w-full bg-[#F9F9F7] border border-[#E2E2DC] rounded-xl px-3.5 py-2.5 text-sm"
+                  >
+                    <option value="Full-time">Full-time (Daily)</option>
+                    <option value="Part-time">Part-time (Few hours/day)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs text-[#737370] mb-1">
+                    Daily Calls You Can Make *
+                  </label>
+                  <select
+                    value={dailyCallCommitment}
+                    onChange={(e) => setDailyCallCommitment(e.target.value)}
+                    className="w-full bg-[#F9F9F7] border border-[#E2E2DC] rounded-xl px-3.5 py-2.5 text-sm"
+                  >
+                    <option value="15-25 calls/day">15–25 calls / day</option>
+                    <option value="25-40 calls/day">25–40 calls / day</option>
+                    <option value="40-60+ calls/day">40–60+ calls / day</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs text-[#737370] mb-1">
+                    Preferred Calling Time *
+                  </label>
+                  <select
+                    value={preferredTimeSlot}
+                    onChange={(e) => setPreferredTimeSlot(e.target.value)}
+                    className="w-full bg-[#F9F9F7] border border-[#E2E2DC] rounded-xl px-3.5 py-2.5 text-sm"
+                  >
+                    <option value="10 AM - 6 PM">Full Day (10 AM – 6 PM)</option>
+                    <option value="10 AM - 2 PM">Morning (10 AM – 2 PM)</option>
+                    <option value="2 PM - 6 PM">Afternoon (2 PM – 6 PM)</option>
+                  </select>
                 </div>
                 <div>
                   <label className="block text-xs text-[#737370] mb-1">

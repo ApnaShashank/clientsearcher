@@ -211,6 +211,10 @@ html.dark nav .bg-\[\#111111\] {
   background-color: #FF5C1C !important;
   color: #FFFFFF !important;
 }
+html.dark nav[aria-label="Mobile Navigation"] .bg-white {
+  background-color: #FF5C1C !important;
+  color: #FFFFFF !important;
+}
 html.dark input,
 html.dark select,
 html.dark textarea {

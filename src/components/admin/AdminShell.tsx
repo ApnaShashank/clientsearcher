@@ -244,8 +244,11 @@ export function AdminShell({
         </main>
       </div>
 
-      {/* Mobile Bottom Navigation Bar */}
-      <nav className="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t border-[#EBEBE7] px-2 py-2 flex items-center justify-around z-30">
+      {/* Floating Round Pill Mobile Navigation Bar */}
+      <nav
+        aria-label="Mobile Navigation"
+        className="lg:hidden fixed bottom-3.5 left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-md rounded-full bg-[#111111] dark:bg-[#16161A] border border-white/10 shadow-[0_12px_32px_rgba(0,0,0,0.32)] px-2 py-2 flex items-center justify-around z-30"
+      >
         {[
           { href: "/admin", label: "Overview", icon: LayoutDashboard },
           { href: "/admin/leads", label: "Leads", icon: Users },
@@ -258,22 +261,30 @@ export function AdminShell({
             <Link
               key={t.href}
               href={t.href}
-              className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl transition-colors ${
-                active ? "text-[#FF5C1C]" : "text-[#737370]"
+              aria-label={t.label}
+              className={`flex items-center justify-center rounded-full transition-all duration-200 ${
+                active
+                  ? "gap-1.5 px-3.5 py-2.5 bg-white text-[#111111] font-bold text-xs shadow-sm"
+                  : "w-10 h-10 text-white/70 hover:text-white hover:bg-white/10"
               }`}
             >
-              <Icon className="w-4 h-4" />
-              <span className="text-[10px] font-semibold">{t.label}</span>
+              <Icon className="w-4 h-4 shrink-0" />
+              {active && <span className="whitespace-nowrap">{t.label}</span>}
             </Link>
           );
         })}
         <button
           type="button"
           onClick={() => setMobileOpen(true)}
-          className="flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl text-[#737370]"
+          aria-label="More"
+          className={`flex items-center justify-center rounded-full transition-all duration-200 ${
+            mobileOpen
+              ? "gap-1.5 px-3.5 py-2.5 bg-white text-[#111111] font-bold text-xs shadow-sm"
+              : "w-10 h-10 text-white/70 hover:text-white hover:bg-white/10"
+          }`}
         >
-          <Menu className="w-4 h-4" />
-          <span className="text-[10px] font-semibold">More</span>
+          <Menu className="w-4 h-4 shrink-0" />
+          {mobileOpen && <span className="whitespace-nowrap">More</span>}
         </button>
       </nav>
     </div>
